@@ -1,0 +1,122 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ComponentType, SVGProps } from "react";
+import { feedData } from "@/app/lib/feed-data";
+import {
+  BellIcon,
+  ChildrenIcon,
+  HomeIcon,
+  LogoutIcon,
+  PlusIcon,
+  SunLogoIcon,
+  UserIcon,
+} from "./icons";
+
+type NavItem = {
+  label: string;
+  href: string;
+  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+};
+
+const navItems: NavItem[] = [
+  { label: "Feed", href: "/", Icon: HomeIcon },
+  { label: "Niños", href: "/ninos", Icon: ChildrenIcon },
+  { label: "Avisos", href: "/avisos", Icon: BellIcon },
+  { label: "Mi cuenta", href: "/mi-cuenta", Icon: UserIcon },
+];
+
+function isActivePath(pathname: string, href: string) {
+  if (href === "/") {
+    return pathname === "/";
+  }
+
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+type SidebarProps = {
+  onNavigate?: () => void;
+};
+
+export function Sidebar({ onNavigate }: SidebarProps) {
+  const pathname = usePathname();
+  const { currentUser, roomName } = feedData;
+
+  return (
+    <div className="flex h-full w-full flex-col border-r border-[#ECE0D0] bg-[#FFFDF9] px-4 py-6">
+      <Link
+        href="/"
+        onClick={onNavigate}
+        className="flex items-center gap-2.5 px-2 pb-[22px] pt-1"
+      >
+        <span className="flex size-[38px] shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(155deg,#F8C3A8,#F2937A)] text-white">
+          <SunLogoIcon />
+        </span>
+        <span>
+          <span className="block font-display text-[17px] font-semibold leading-none text-[#3F362E]">
+            OpenDayCare
+          </span>
+          <span className="mt-0.5 block text-[11.5px] text-[#A89A8B]">
+            {roomName}
+          </span>
+        </span>
+      </Link>
+
+      <Link
+        href="/crear-publicacion"
+        onClick={onNavigate}
+        className="mb-[18px] flex w-full items-center justify-center gap-2 rounded-[14px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] px-3 py-3 text-[14.5px] font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(238,129,100,0.75)] transition-opacity hover:opacity-95"
+      >
+        <PlusIcon />
+        Nueva publicación
+      </Link>
+
+      <nav className="flex flex-1 flex-col gap-1">
+        {navItems.map(({ label, href, Icon }) => {
+          const active = isActivePath(pathname, href);
+
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={`flex items-center gap-3 rounded-xl px-3 py-[11px] text-[14.5px] transition-colors ${
+                active
+                  ? "bg-[#FBE3D8] font-extrabold text-[#D9583C]"
+                  : "font-semibold text-[#6E6359] hover:bg-[#F6ECDF]"
+              }`}
+            >
+              <Icon />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="mt-2.5 border-t border-[#ECE0D0] pt-3.5">
+        <div className="flex items-center gap-2.5 px-2 py-1.5">
+          <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-[#F2937A] font-display text-base font-semibold text-white">
+            {currentUser.initial}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-extrabold text-[#3F362E]">
+              {currentUser.name}
+            </div>
+            <div className="text-xs text-[#A89A8B]">{currentUser.role}</div>
+          </div>
+          <Link
+            href="/login"
+            onClick={onNavigate}
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión"
+            className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-[#F6ECDF] text-[#94887B] transition-colors hover:bg-[#EFE1D2] hover:text-[#6E6359]"
+          >
+            <LogoutIcon />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
