@@ -37,7 +37,29 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 <!-- END:nextjs-agent-feedback -->
 
+## Project
+
+- `open-daycare` (Next.js 16.5.1, React 19.3.1, Tailwind 4.3.3, TypeScript strict). Package manager: `pnpm` (`pnpm@12.28.0`; lockfile `pnpm-lock.yaml`).
+- Use `pnpm <script>`: `dev` (`next dev`), `build` (`next build`), `start` (`next start`), `lint` (`eslint`). No test script/config is defined.
+
+## Structure & conventions
+
+- App Router at repo root (`app/`); there is no `src/` directory. Path alias `@/*` maps to `./*` (see `tsconfig.json`).
+- `app/layout.tsx` uses Next 16 typed layout props (`LayoutProps<"/">`); keep new code aligned with this project's Next 16 patterns.
+- `references/pantallas/*.dc.html` and `references/screenshots/` are the UI design references for Open Daycare screens; match them when implementing UI.
+
+## Tooling quirks
+
+- `next.config.ts`: `cacheComponents: true`, `partialPrefetching: true`, `experimental.agentFeedback: true`, and a Turbopack rule that loads `*.css` with `@tailwindcss/turbopack`. There is no `postcss.config.*` or `tailwind.config.*`.
+- Tailwind v4 is imported via `app/globals.css` (`@import "tailwindcss"` + `@theme inline` tokens).
+- Repo-local MCP config is in `opencode.json` (Playwright MCP via `npx -y @playwright/mcp@latest`).
+
 ## MCPs
 
-- Playwright: Screenshots y cualquier cosa relacionada con playwright tiene que estar en la carpeta .playwright-mcp
-- Context7: Usaremos este mcp para traer la documentación actualizada del framework.
+- Playwright: screenshots y cualquier cosa relacionada con Playwright tiene que estar en la carpeta `.playwright-mcp`.
+- Context7: usar para documentación actualizada de librerías/frameworks antes de implementar APIs o comportamiento dependiente de versión.
+
+## Spect driven development - Skills
+
+- /spec Usaremos este habilidad para crear las especificaciones.
+- /spec-impl Usaremmos esta skill para hacer las implementaciones de la especificación.
