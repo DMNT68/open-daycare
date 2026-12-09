@@ -1,6 +1,6 @@
 # SPEC 01 — Feed home (Sala Soles)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** —
 > **Fecha:** 2026-12-09
 > **Objetivo:** Implementar la pantalla de feed (`references/pantallas/feed.dc.html`) como home `/` de Open Daycare, con estilo visual cercano a la referencia usando Tailwind v4 y datos mock hardcodeados.
@@ -79,16 +79,16 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `pnpm lint` y `pnpm build` pasan sin errores.
-- [ ] La ruta `/` renderiza el feed con sidebar, cabecera, compositor, separador "PUBLICADO HOY" y 3 posts (logro, actividad, anuncio) con el contenido de la referencia.
-- [ ] La tipografía visible usa Fredoka (títulos/marca) y Nunito (texto/base), no Geist.
-- [ ] La paleta y la composición general se ven cercanas a `references/pantallas/feed.dc.html` (fondo cálido, tarjetas claras, badges por tipo, sidebar clara).
-- [ ] El post de actividad muestra el placeholder de foto con borde punteado y el texto "Foto · pintando con témperas" (sin imagen real).
-- [ ] En `>= md` la sidebar es fija y el contenido principal es scrolleable como en la referencia.
-- [ ] En `< md` la sidebar se reemplaza por una barra superior con hamburguesa; al abrirla se muestra como drawer overlay y se cierra al tocar fuera o al seleccionar un ítem.
-- [ ] Los links del feed navegan a rutas reales existentes: `/crear-publicacion`, `/ninos`, `/avisos`, `/mi-cuenta`, `/detalle-publicacion`, `/foto`, `/login` (sin 404).
-- [ ] No hay llamadas a base de datos, API, autenticación ni dependencias nuevas de backend.
-- [ ] El código usa nombres en inglés, claros y descriptivos para componentes, funciones, variables y tipos.
+- [x] `pnpm lint` y `pnpm build` pasan sin errores.
+- [x] La ruta `/` renderiza el feed con sidebar, cabecera, compositor, separador "PUBLICADO HOY" y 3 posts (logro, actividad, anuncio) con el contenido de la referencia.
+- [x] La tipografía visible usa Fredoka (títulos/marca) y Nunito (texto/base), no Geist.
+- [x] La paleta y la composición general se ven cercanas a `references/pantallas/feed.dc.html` (fondo cálido, tarjetas claras, badges por tipo, sidebar clara).
+- [x] El post de actividad muestra el placeholder de foto con borde punteado y el texto "Foto · pintando con témperas" (sin imagen real).
+- [x] En `>= md` la sidebar es fija y el contenido principal es scrolleable como en la referencia.
+- [x] En `< md` la sidebar se reemplaza por una barra superior con hamburguesa; al abrirla se muestra como drawer overlay y se cierra al tocar fuera o al seleccionar un ítem.
+- [x] Los links del feed navegan a rutas reales existentes: `/crear-publicacion`, `/ninos`, `/avisos`, `/mi-cuenta`, `/detalle-publicacion`, `/foto`, `/login` (sin 404).
+- [x] No hay llamadas a base de datos, API, autenticación ni dependencias nuevas de backend.
+- [x] El código usa nombres en inglés, claros y descriptivos para componentes, funciones, variables y tipos.
 
 ## Decisiones
 
