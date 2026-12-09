@@ -40,3 +40,4 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 ## MCPs
 
 - Playwright: Screenshots y cualquier cosa relacionada con playwright tiene que estar en la carpeta .playwright-mcp
+- Context7: Usaremos este mcp para traer la documentación actualizada del framework.
