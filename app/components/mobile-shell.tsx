@@ -41,7 +41,7 @@ export function MobileShell({ children }: MobileShellProps) {
         <Sidebar />
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col md:h-screen">
         <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-[#ECE0D0] bg-[#FFFDF9]/95 px-4 py-3 backdrop-blur md:hidden">
           <button
             type="button"
