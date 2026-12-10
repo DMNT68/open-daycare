@@ -67,7 +67,6 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 ## Spect driven development - Agentes y comandos
 
 - `@spec-verify` (`.opencode/agents/spec-verify.md`): agente verificador de los criterios de aceptación de un spec. Revisa, corrige y marca los checks, valida Next.js con la documentación local (`node_modules/next/dist/docs/`) + Context7 y verifica las pantallas con Playwright MCP (capturas en `.playwright-mcp/`). Corrige el código mínimo necesario y entrega un reporte con evidencia.
-- `/spec-verify <NN-slug>` (`.opencode/commands/spec-verify.md`): ejecuta el agente verificador sobre el spec indicado, por ejemplo `/spec-verify 01-feed-home`.
 
 ## Reglas de condigo
 
