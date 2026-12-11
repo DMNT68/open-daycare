@@ -15,7 +15,7 @@
 - Datos mock tipados y hardcodeados en `app/lib/feed-data.ts` (usuario, sala, fecha, posts, contadores, tipo de post).
 - Fuentes Fredoka y Nunito cargadas con `next/font/google` en `app/layout.tsx` (reemplaza Geist). `lang="es"` y metadata actualizada a Open Daycare.
 - Tokens/base de tema en `app/globals.css` alineados a la paleta de la referencia (fondo cálido, texto, fuentes) usando Tailwind v4 `@theme inline`.
-- Rutas placeholder mínimas (misma base de layout) para los links presentes en el feed: `/crear-publicacion`, `/ninos`, `/avisos`, `/mi-cuenta`, `/detalle-publicacion`, `/foto`, `/login`.
+- Rutas placeholder mínimas (misma base de layout) para los links presentes en el feed: `/crear-publicacion`, `/children`, `/announcements`, `/my-account`, `/detalle-publicacion`, `/foto`, `/login`.
 - El bloque de foto del post de actividad se mantiene como placeholder visual (borde punteado + ícono + texto "Foto · pintando con témperas"), sin asset de imagen real.
 
 **Fuera de alcance (para futuros specs):**
@@ -74,7 +74,7 @@ Convenciones:
 2. **Datos mock.** Crear `app/lib/feed-data.ts` con los tipos y la constante `feedData` con el contenido exacto de la referencia (3 posts, contadores, usuario, sala, fecha). Verificación: import sin errores de TypeScript.
 3. **Shell de navegación (desktop + drawer móvil).** Crear `app/components/sidebar.tsx` (markup/estilos de la sidebar) y `app/components/mobile-shell.tsx` (componente cliente con estado `open/close` para drawer `< md`, barra superior con hamburguesa/logo, overlay). Verificación: en desktop se ve sidebar fija; en ancho móvil aparece hamburguesa y abre/cierra drawer.
 4. **UI del feed.** Crear `app/components/feed-post-card.tsx` y componer `app/page.tsx` con cabecera, compositor, separador y lista de posts usando `feedData`. Reproducir la estructura visual de la referencia con Tailwind (valores cercanos, colores de marca explícitos). Verificación: `/` muestra los 3 posts con badges, placeholder de foto, likes/comentarios y links.
-5. **Rutas placeholder.** Crear `app/crear-publicacion/page.tsx`, `app/ninos/page.tsx`, `app/avisos/page.tsx`, `app/mi-cuenta/page.tsx`, `app/detalle-publicacion/page.tsx`, `app/foto/page.tsx`, `app/login/page.tsx` con placeholder mínimo dentro del mismo shell visual. Verificación: cada link del feed navega a una ruta existente sin 404.
+5. **Rutas placeholder.** Crear `app/crear-publicacion/page.tsx`, `app/children/page.tsx`, `app/announcements/page.tsx`, `app/my-account/page.tsx`, `app/detalle-publicacion/page.tsx`, `app/foto/page.tsx`, `app/login/page.tsx` con placeholder mínimo dentro del mismo shell visual. Verificación: cada link del feed navega a una ruta existente sin 404.
 6. **Verificación final.** Ejecutar `pnpm lint` y `pnpm build`. Revisar visualmente `/` en desktop y en viewport móvil (drawer). Confirmar coincidencia visual cercana con `references/pantallas/feed.dc.html` (layout, paleta, tipografía, jerarquía).
 
 ## Criterios de aceptación
@@ -86,7 +86,7 @@ Convenciones:
 - [x] El post de actividad muestra el placeholder de foto con borde punteado y el texto "Foto · pintando con témperas" (sin imagen real).
 - [x] En `>= md` la sidebar es fija y el contenido principal es scrolleable como en la referencia.
 - [x] En `< md` la sidebar se reemplaza por una barra superior con hamburguesa; al abrirla se muestra como drawer overlay y se cierra al tocar fuera o al seleccionar un ítem.
-- [x] Los links del feed navegan a rutas reales existentes: `/crear-publicacion`, `/ninos`, `/avisos`, `/mi-cuenta`, `/detalle-publicacion`, `/foto`, `/login` (sin 404).
+- [x] Los links del feed navegan a rutas reales existentes: `/crear-publicacion`, `/children`, `/announcements`, `/my-account`, `/detalle-publicacion`, `/foto`, `/login` (sin 404).
 - [x] No hay llamadas a base de datos, API, autenticación ni dependencias nuevas de backend.
 - [x] El código usa nombres en inglés, claros y descriptivos para componentes, funciones, variables y tipos.
 
