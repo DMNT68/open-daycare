@@ -1,6 +1,6 @@
 # SPEC 02 — Directorio de niños y perfil del niño
 
-> **Estado:** Aprobada
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-11
 > **Objetivo:** Implementar `/children` y la ficha `/children/[id]` según `references/pantallas/ninos.dc.html` y `references/pantallas/perfil-nino.dc.html`, con datos mock tipados, componentes reutilizables y navegación de cada tarjeta a su perfil.
@@ -92,18 +92,18 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `pnpm lint` y `pnpm build` pasan sin errores.
-- [ ] `/children` muestra cabecera "GESTIÓN" / "Niños", CTA "Agregar niño", buscador, separador "SALA SOLES · 8 niños" y las 8 tarjetas en 2 columnas en desktop.
-- [ ] El buscador filtra por nombre sin distinguir mayúsculas ni acentos, y muestra un mensaje cuando no hay coincidencias.
-- [ ] Cada tarjeta muestra avatar, nombre, edad, resumen de padres y su badge o chevron según los datos.
-- [ ] Al seleccionar cualquier tarjeta se navega a `/children/{id}` con el perfil correcto.
-- [ ] `/children/1` reproduce el contenido de la referencia para Mateo: 3 años, alergia al maní, fecha de nacimiento 12 mar 2022, ingreso feb 2025, Lucía activa y Diego pendiente.
-- [ ] Un id inexistente devuelve 404 sin errores en consola.
-- [ ] Los botones "Agregar niño", "Editar", "Resumen del día" y "Vincular otro padre" navegan a rutas existentes (sin 404).
-- [ ] El ítem "Niños" del sidebar aparece activo en `/children` y en `/children/{id}`.
-- [ ] En móvil la grilla pasa a 1 columna, el perfil se apila y el drawer existente sigue funcionando.
-- [ ] No se agregan dependencias, base de datos, API ni autenticación.
-- [ ] El código nuevo usa nombres en inglés, claros y descriptivos.
+- [x] `pnpm lint` y `pnpm build` pasan sin errores.
+- [x] `/children` muestra cabecera "GESTIÓN" / "Niños", CTA "Agregar niño", buscador, separador "SALA SOLES · 8 niños" y las 8 tarjetas en 2 columnas en desktop.
+- [x] El buscador filtra por nombre sin distinguir mayúsculas ni acentos, y muestra un mensaje cuando no hay coincidencias.
+- [x] Cada tarjeta muestra avatar, nombre, edad, resumen de padres y su badge o chevron según los datos.
+- [x] Al seleccionar cualquier tarjeta se navega a `/children/{id}` con el perfil correcto.
+- [x] `/children/1` reproduce el contenido de la referencia para Mateo: 3 años, alergia al maní, fecha de nacimiento 12 mar 2022, ingreso feb 2025, Lucía activa y Diego pendiente.
+- [x] Un id inexistente devuelve 404 sin errores en consola.
+- [x] Los botones "Agregar niño", "Editar", "Resumen del día" y "Vincular otro padre" navegan a rutas existentes (sin 404).
+- [x] El ítem "Niños" del sidebar aparece activo en `/children` y en `/children/{id}`.
+- [x] En móvil la grilla pasa a 1 columna, el perfil se apila y el drawer existente sigue funcionando.
+- [x] No se agregan dependencias, base de datos, API ni autenticación.
+- [x] El código nuevo usa nombres en inglés, claros y descriptivos.
 
 ## Decisiones
 
@@ -118,6 +118,8 @@ Convenciones:
 - **Sí:** componentes compartidos (`InitialAvatar`, `PillBadge`, `ChildCard`, `ChildInfoList`, `LinkedParentsCard`) para listado y perfil.
 - **Sí:** reutilizar `MobileShell` y `Sidebar` sin cambios de shell. La ruta dinámica hereda el ítem activo por prefijo.
 - **No:** ruta en español (`/ninos`) o slugs con nombre. Se mantiene la convención de rutas en inglés.
+- **Sí:** en el perfil, el acceso a `params` vive dentro de `<Suspense>` para cumplir la validación de Instant Navigations de Next 16.5. Los placeholders de acciones declaran `instant = false` por ser rutas bloqueantes sin contenido dinámico.
+- **Sí:** los placeholders leen `params` para resolver el niño y personalizar metadata/descripción. Sin ese acceso, el prerender de Next 16 trataba la ruta dinámica como genérica y fallaba al renderizar el shell.
 
 ## Riesgos
 
