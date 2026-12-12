@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ChildInfoList } from "@/app/components/child-info-list";
-import { ChevronLeftIcon, SunLogoIcon, WarningIcon } from "@/app/components/icons";
+import {
+  ChevronLeftIcon,
+  SunLogoIcon,
+  WarningIcon,
+} from "@/app/components/icons";
 import { InitialAvatar } from "@/app/components/initial-avatar";
 import { LinkedParentsCard } from "@/app/components/linked-parents-card";
 import { MobileShell } from "@/app/components/mobile-shell";
@@ -10,6 +15,7 @@ import { children, getChildById } from "@/app/lib/children-data";
 import { feedData } from "@/app/lib/feed-data";
 
 type ChildProfilePageProps = PageProps<"/children/[id]">;
+type ChildProfileParams = ChildProfilePageProps["params"];
 
 export function generateStaticParams() {
   return children.map((child) => ({ id: child.id }));
@@ -30,9 +36,33 @@ export async function generateMetadata({
   };
 }
 
-export default async function ChildProfilePage({
-  params,
-}: ChildProfilePageProps) {
+function ChildProfileFallback() {
+  return (
+    <div aria-busy="true" className="animate-pulse space-y-5">
+      <div className="h-5 w-32 rounded-full bg-[#E4D6C4]" />
+      <div className="flex items-center gap-[18px]">
+        <div className="size-[84px] shrink-0 rounded-full bg-[#E4D6C4]" />
+        <div className="flex-1 space-y-2">
+          <div className="h-7 w-52 max-w-full rounded-lg bg-[#E4D6C4]" />
+          <div className="h-4 w-28 rounded bg-[#E4D6C4]" />
+        </div>
+      </div>
+      <div className="h-24 rounded-2xl bg-[#F7E3DC]" />
+    </div>
+  );
+}
+
+export default function ChildProfilePage({ params }: ChildProfilePageProps) {
+  return (
+    <MobileShell>
+      <Suspense fallback={<ChildProfileFallback />}>
+        <ChildProfileContent params={params} />
+      </Suspense>
+    </MobileShell>
+  );
+}
+
+async function ChildProfileContent({ params }: { params: ChildProfileParams }) {
   const { id } = await params;
   const child = getChildById(id);
 
@@ -43,7 +73,7 @@ export default async function ChildProfilePage({
   const roomLabel = feedData.roomName.replace(/^Sala\s+/i, "");
 
   return (
-    <MobileShell>
+    <>
       <Link
         href="/children"
         className="mb-5 flex items-center gap-[7px] text-sm font-bold text-[#94887B] transition-colors hover:text-[#6E6359]"
@@ -116,6 +146,6 @@ export default async function ChildProfilePage({
           />
         </div>
       </div>
-    </MobileShell>
+    </>
   );
 }
