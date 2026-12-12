@@ -1,10 +1,16 @@
-import { PlaceholderPage } from "@/app/components/placeholder-page";
+import type { Metadata } from "next";
+import { ChildrenDirectory } from "@/app/components/children-directory";
+import { MobileShell } from "@/app/components/mobile-shell";
+import { children } from "@/app/lib/children-data";
+
+export const metadata: Metadata = {
+  title: "Niños · Open Daycare",
+};
 
 export default function ChildrenPage() {
   return (
-    <PlaceholderPage
-      title="Niños"
-      description="La lista de chicos de Sala Soles va a vivir acá."
-    />
+    <MobileShell>
+      <ChildrenDirectory childList={children} />
+    </MobileShell>
   );
 }
