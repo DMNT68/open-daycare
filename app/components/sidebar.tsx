@@ -22,9 +22,9 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { label: "Feed", href: "/", Icon: HomeIcon },
-  { label: "Niños", href: "/ninos", Icon: ChildrenIcon },
-  { label: "Avisos", href: "/avisos", Icon: BellIcon },
-  { label: "Mi cuenta", href: "/mi-cuenta", Icon: UserIcon },
+  { label: "Niños", href: "/children", Icon: ChildrenIcon },
+  { label: "Avisos", href: "/announcements", Icon: BellIcon },
+  { label: "Mi cuenta", href: "/my-account", Icon: UserIcon },
 ];
 
 function isActivePath(pathname: string, href: string) {
