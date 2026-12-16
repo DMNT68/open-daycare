@@ -1,6 +1,6 @@
 # SPEC 03 — Login y activación de cuenta
 
-> **Estado:** Aprobada
+> **Estado:** Implementada
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-16
 > **Objetivo:** Implementar las pantallas de acceso `/login` y `/activate-account` (más un placeholder `/forgot-password`) según las referencias HTML, sin selector de rol y sin autenticación real.
@@ -92,20 +92,20 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `pnpm lint` y `pnpm build` pasan sin errores.
-- [ ] `/login` renderiza el layout split de la referencia (panel marca izquierdo + formulario derecho) sin usar `MobileShell`/sidebar.
-- [ ] `/login` no muestra el bloque "INGRESO COMO" ni los botones "Personal"/"Familia".
-- [ ] En `/login`, los campos email y contraseña inician vacíos y muestran placeholders (`tu@email.com` y `••••••••`).
-- [ ] En `/login`, enviar con email inválido o contraseña vacía muestra mensajes inline y no navega; enviar con datos válidos navega a `/`.
-- [ ] En `/login`, "¿Olvidaste tu contraseña?" navega a `/forgot-password` y "Activá tu cuenta" navega a `/activate-account`.
-- [ ] `/activate-account` renderiza la pantalla centrada de la referencia sin usar `MobileShell`/sidebar.
-- [ ] `/activate-account` muestra los datos mock de invitación: "M", "Mateo · Sala Soles", código `7K4P9` y email `lucia.fernandez@gmail.com`.
-- [ ] En `/activate-account`, el checkbox de consentimiento inicia desmarcado y el campo contraseña inicia vacío.
-- [ ] En `/activate-account`, enviar sin código, email inválido, contraseña vacía o consentimiento sin marcar muestra mensajes inline y no navega; enviar con datos válidos navega a `/login`.
-- [ ] En `/activate-account`, "Iniciar sesión" navega a `/login`.
-- [ ] `/forgot-password` existe, no usa `MobileShell`/sidebar y ofrece una ruta de regreso a `/login`.
-- [ ] No hay llamadas a API, autenticación real, base de datos ni lectura de query params para invitaciones.
-- [ ] El código nuevo usa nombres en inglés, claros y descriptivos.
+- [x] `pnpm lint` y `pnpm build` pasan sin errores.
+- [x] `/login` renderiza el layout split de la referencia (panel marca izquierdo + formulario derecho) sin usar `MobileShell`/sidebar.
+- [x] `/login` no muestra el bloque "INGRESO COMO" ni los botones "Personal"/"Familia".
+- [x] En `/login`, los campos email y contraseña inician vacíos y muestran placeholders (`tu@email.com` y `••••••••`).
+- [x] En `/login`, enviar con email inválido o contraseña vacía muestra mensajes inline y no navega; enviar con datos válidos navega a `/`.
+- [x] En `/login`, "¿Olvidaste tu contraseña?" navega a `/forgot-password` y "Activá tu cuenta" navega a `/activate-account`.
+- [x] `/activate-account` renderiza la pantalla centrada de la referencia sin usar `MobileShell`/sidebar.
+- [x] `/activate-account` muestra los datos mock de invitación: "M", "Mateo · Sala Soles", código `7K4P9` y email `lucia.fernandez@gmail.com`.
+- [x] En `/activate-account`, el checkbox de consentimiento inicia desmarcado y el campo contraseña inicia vacío.
+- [x] En `/activate-account`, enviar sin código, email inválido, contraseña vacía o consentimiento sin marcar muestra mensajes inline y no navega; enviar con datos válidos navega a `/login`.
+- [x] En `/activate-account`, "Iniciar sesión" navega a `/login`.
+- [x] `/forgot-password` existe, no usa `MobileShell`/sidebar y ofrece una ruta de regreso a `/login`.
+- [x] No hay llamadas a API, autenticación real, base de datos ni lectura de query params para invitaciones.
+- [x] El código nuevo usa nombres en inglés, claros y descriptivos.
 
 ## Decisiones
 
