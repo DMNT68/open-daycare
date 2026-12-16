@@ -1,6 +1,6 @@
 # SPEC 04 — Alta de niño en diálogo
 
-> **Estado:** Aprobada
+> **Estado:** Implementada
 > **Depende de:** SPEC 02
 > **Fecha:** 2026-12-16
 > **Objetivo:** Permitir agregar un niño desde `/children` mediante un diálogo modal con validación mínima y alta en memoria, basado en la referencia `agregar-nino`.
@@ -91,19 +91,19 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `pnpm lint` y `pnpm build` pasan sin errores.
-- [ ] En `/children`, el CTA “Agregar niño” abre un diálogo modal; no navega a `/children/new`.
-- [ ] El diálogo reproduce la estructura de `references/pantallas/agregar-nino.dc.html` (título, Cancelar, Guardar, campos nombre/fecha/sala/alergias/notas).
-- [ ] “Nombre completo”, “Fecha de nacimiento” y “Sala” son obligatorios; “Alergias (etiquetas)” y “Notas médicas” son opcionales.
-- [ ] El campo fecha aplica máscara `dd/mm/aaaa` mientras se escribe (solo dígitos, `/` automáticos, máximo 10 caracteres).
-- [ ] El selector de sala ofrece exactamente `Sala Soles`, `Sala Lunas`, `Sala Estrellas` y preselecciona `Sala Soles`.
-- [ ] Guardar con nombre vacío, fecha incompleta/inválida/futura o sala faltante muestra errores inline en español y no cierra el diálogo.
-- [ ] Guardar con datos válidos agrega el niño a la lista visible en `/children`, cierra el diálogo y limpia el formulario.
-- [ ] El niño creado muestra edad calculada, inicial, resumen “sin padres vinculados”, y (si se cargaron alergias) badge/nota coherentes.
-- [ ] El perfil `/children/[id]` del niño creado existe en la navegación client-side de la sesión y muestra la sala seleccionada; los perfiles existentes siguen mostrando “Sala Soles”.
-- [ ] `/children/new` sigue existiendo como placeholder (no 404).
-- [ ] No hay llamadas a API, persistencia, base de datos ni autenticación.
-- [ ] El código nuevo usa nombres en inglés, claros y descriptivos.
+- [x] `pnpm lint` y `pnpm build` pasan sin errores.
+- [x] En `/children`, el CTA “Agregar niño” abre un diálogo modal; no navega a `/children/new`.
+- [x] El diálogo reproduce la estructura de `references/pantallas/agregar-nino.dc.html` (título, Cancelar, Guardar, campos nombre/fecha/sala/alergias/notas).
+- [x] “Nombre completo”, “Fecha de nacimiento” y “Sala” son obligatorios; “Alergias (etiquetas)” y “Notas médicas” son opcionales.
+- [x] El campo fecha aplica máscara `dd/mm/aaaa` mientras se escribe (solo dígitos, `/` automáticos, máximo 10 caracteres).
+- [x] El selector de sala ofrece exactamente `Sala Soles`, `Sala Lunas`, `Sala Estrellas` y preselecciona `Sala Soles`.
+- [x] Guardar con nombre vacío, fecha incompleta/inválida/futura o sala faltante muestra errores inline en español y no cierra el diálogo.
+- [x] Guardar con datos válidos agrega el niño a la lista visible en `/children`, cierra el diálogo y limpia el formulario.
+- [x] El niño creado muestra edad calculada, inicial, resumen “sin padres vinculados”, y (si se cargaron alergias) badge/nota coherentes.
+- [x] El perfil `/children/[id]` del niño creado existe en la navegación client-side de la sesión y muestra la sala seleccionada; los perfiles existentes siguen mostrando “Sala Soles”.
+- [x] `/children/new` sigue existiendo como placeholder (no 404).
+- [x] No hay llamadas a API, persistencia, base de datos ni autenticación.
+- [x] El código nuevo usa nombres en inglés, claros y descriptivos.
 
 ## Decisiones
 

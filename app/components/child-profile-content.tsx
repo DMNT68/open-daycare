@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ChildInfoList } from "@/app/components/child-info-list";
 import {
   ChevronLeftIcon,
@@ -20,7 +19,20 @@ export function ChildProfileContent({ childId }: ChildProfileContentProps) {
   const child = getChildById(childId);
 
   if (!child) {
-    notFound();
+    return (
+      <div className="rounded-2xl border border-dashed border-[#DBCDBA] bg-[#FFFDF9] px-6 py-12 text-center">
+        <p className="text-[15.5px] text-[#4A4038]">No encontramos este niño.</p>
+        <p className="mt-1 text-sm text-[#A89A8B]">
+          Puede que el perfil no exista o todavía no esté disponible.
+        </p>
+        <Link
+          href="/children"
+          className="mt-5 inline-flex items-center justify-center rounded-xl border border-[#ECE0D0] bg-[#F6ECDF] px-4 py-2 text-sm font-extrabold text-[#6E6359] transition-colors hover:bg-[#EFE1D2]"
+        >
+          Volver a Niños
+        </Link>
+      </div>
+    );
   }
 
   return (
