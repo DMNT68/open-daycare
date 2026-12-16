@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
-import type { Child } from "@/app/lib/children-data";
+import type { Child, CreateChildInput } from "@/app/lib/children-data";
+import { addChildRecord, createChildRecord } from "@/app/lib/children-data";
 import { feedData } from "@/app/lib/feed-data";
+import { AddChildDialog } from "./add-child-dialog";
 import { ChildCard } from "./child-card";
 import { PlusIcon, SearchIcon } from "./icons";
 
@@ -21,20 +22,29 @@ function normalizeText(value: string) {
 
 export function ChildrenDirectory({ childList }: ChildrenDirectoryProps) {
   const [query, setQuery] = useState("");
+  const [directoryChildren, setDirectoryChildren] = useState<Child[]>(childList);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
   const filteredChildren = useMemo(() => {
     const normalizedQuery = normalizeText(query);
 
     if (!normalizedQuery) {
-      return childList;
+      return directoryChildren;
     }
 
-    return childList.filter((child) =>
+    return directoryChildren.filter((child) =>
       normalizeText(`${child.firstName} ${child.lastName}`).includes(
         normalizedQuery,
       ),
     );
-  }, [childList, query]);
+  }, [directoryChildren, query]);
+
+  function handleCreateChild(input: CreateChildInput) {
+    const newChild = createChildRecord(input, directoryChildren);
+    addChildRecord(newChild);
+    setDirectoryChildren((currentChildren) => [...currentChildren, newChild]);
+    setIsAddDialogOpen(false);
+  }
 
   return (
     <>
@@ -47,13 +57,14 @@ export function ChildrenDirectory({ childList }: ChildrenDirectoryProps) {
             Niños
           </h1>
         </div>
-        <Link
-          href="/children/new"
+        <button
+          type="button"
+          onClick={() => setIsAddDialogOpen(true)}
           className="flex shrink-0 items-center gap-2 rounded-[14px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] px-[18px] py-[11px] text-[14.5px] font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(238,129,100,0.7)] transition-opacity hover:opacity-95"
         >
           <PlusIcon />
           Agregar niño
-        </Link>
+        </button>
       </div>
 
       <label className="mb-[22px] flex items-center gap-[11px] rounded-[14px] border border-[#ECE0D0] bg-[#FFFDF9] px-4 py-3 transition-colors focus-within:border-[#F2A78E]">
@@ -73,7 +84,7 @@ export function ChildrenDirectory({ childList }: ChildrenDirectoryProps) {
           {feedData.roomName.toUpperCase()}
         </span>
         <span className="text-[13px] text-[#A89A8B]">
-          {childList.length} niños
+          {directoryChildren.length} niños
         </span>
         <span className="h-px flex-1 bg-[#E7DAC8]" />
       </div>
@@ -101,6 +112,12 @@ export function ChildrenDirectory({ childList }: ChildrenDirectoryProps) {
           </button>
         </div>
       )}
+
+      <AddChildDialog
+        open={isAddDialogOpen}
+        onClose={() => setIsAddDialogOpen(false)}
+        onCreateChild={handleCreateChild}
+      />
     </>
   );
 }
