@@ -1,37 +1,32 @@
 "use client";
 
-import { useState } from "react";
-import { CreatePostDialog } from "@/app/components/create-post-dialog";
+import { useEffect, useState } from "react";
 import { FeedPostCard } from "@/app/components/feed-post-card";
 import { CameraIcon } from "@/app/components/icons";
-import type { Child } from "@/app/lib/children-data";
 import type { FeedData, FeedPost } from "@/app/lib/feed-data";
 
 type FeedPageContentProps = {
   feedData: FeedData;
-  availableChildren: Child[];
 };
 
-export function FeedPageContent({
-  feedData,
-  availableChildren,
-}: FeedPageContentProps) {
-  const [posts, setPosts] = useState<FeedPost[]>(feedData.posts);
-  const [isCreatePostDialogOpen, setIsCreatePostDialogOpen] = useState(false);
+export function FeedPageContent({ feedData }: FeedPageContentProps) {
+  const [posts, setPosts] = useState<FeedPost[]>(() => [...feedData.posts]);
 
   const { greeting, roomName, dateLabel, childrenCount, currentUser } = feedData;
 
+  useEffect(() => {
+    function syncPosts() {
+      setPosts([...feedData.posts]);
+    }
+
+    window.addEventListener("feed-post-created", syncPosts);
+    return () => {
+      window.removeEventListener("feed-post-created", syncPosts);
+    };
+  }, [feedData.posts]);
+
   function handleOpenCreatePostDialog() {
-    setIsCreatePostDialogOpen(true);
-  }
-
-  function handleCloseCreatePostDialog() {
-    setIsCreatePostDialogOpen(false);
-  }
-
-  function handleCreatePost(post: FeedPost) {
-    setPosts((currentPosts) => [post, ...currentPosts]);
-    setIsCreatePostDialogOpen(false);
+    window.dispatchEvent(new CustomEvent("open-create-post-dialog"));
   }
 
   return (
@@ -76,15 +71,6 @@ export function FeedPageContent({
           <FeedPostCard key={post.id} post={post} />
         ))}
       </div>
-
-      <CreatePostDialog
-        open={isCreatePostDialogOpen}
-        onClose={handleCloseCreatePostDialog}
-        onCreatePost={handleCreatePost}
-        childrenList={availableChildren}
-        existingPosts={posts}
-        currentUser={currentUser}
-      />
     </>
   );
 }
