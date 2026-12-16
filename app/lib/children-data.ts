@@ -16,6 +16,10 @@ export type LinkedParent = {
   status: ParentStatus;
 };
 
+export const ROOMS = ["Sala Soles", "Sala Lunas", "Sala Estrellas"] as const;
+
+export type Room = (typeof ROOMS)[number];
+
 export type Child = {
   id: string;
   firstName: string;
@@ -28,6 +32,7 @@ export type Child = {
   birthDateLabel: string;
   joinedLabel: string;
   allergiesNote?: string;
+  room: string;
 };
 
 export const children: Child[] = [
@@ -61,6 +66,7 @@ export const children: Child[] = [
     joinedLabel: "feb 2025",
     allergiesNote:
       "Alergia al maní. Evitar frutos secos. Lleva inhalador en la mochila.",
+    room: "Sala Soles",
   },
   {
     id: "2",
@@ -81,6 +87,7 @@ export const children: Child[] = [
     ],
     birthDateLabel: "8 ago 2023",
     joinedLabel: "mar 2025",
+    room: "Sala Soles",
   },
   {
     id: "3",
@@ -109,6 +116,7 @@ export const children: Child[] = [
     ],
     birthDateLabel: "21 ene 2022",
     joinedLabel: "feb 2024",
+    room: "Sala Soles",
   },
   {
     id: "4",
@@ -121,6 +129,7 @@ export const children: Child[] = [
     parents: [],
     birthDateLabel: "3 nov 2023",
     joinedLabel: "ago 2025",
+    room: "Sala Soles",
   },
   {
     id: "5",
@@ -144,6 +153,7 @@ export const children: Child[] = [
     joinedLabel: "feb 2025",
     allergiesNote:
       "Intolerancia a la lactosa. Ofrecer leche sin lactosa en las meriendas.",
+    room: "Sala Soles",
   },
   {
     id: "6",
@@ -164,6 +174,7 @@ export const children: Child[] = [
     ],
     birthDateLabel: "9 sep 2023",
     joinedLabel: "mar 2025",
+    room: "Sala Soles",
   },
   {
     id: "7",
@@ -184,6 +195,7 @@ export const children: Child[] = [
     ],
     birthDateLabel: "30 jun 2022",
     joinedLabel: "ene 2024",
+    room: "Sala Soles",
   },
   {
     id: "8",
@@ -204,8 +216,32 @@ export const children: Child[] = [
     ],
     birthDateLabel: "14 feb 2024",
     joinedLabel: "sep 2025",
+    room: "Sala Soles",
   },
 ];
+
+const SPANISH_MONTHS_SHORT = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+] as const;
+
+const AVATAR_COLORS = [
+  "bg-[#A9D9E8] text-[#1F7A93]",
+  "bg-[#F4B8CC] text-[#C44A7A]",
+  "bg-[#B9DEC4] text-[#3E8B62]",
+  "bg-[#F4DC8E] text-[#9A7B1E]",
+  "bg-[#C9B6E8] text-[#7B5FC0]",
+] as const;
 
 export function getChildById(id: string): Child | undefined {
   return children.find((child) => child.id === id);
@@ -229,4 +265,138 @@ export function getParentStatusLabel(parent: LinkedParent): string {
   }
 
   return parent.relationship === "Mamá" ? "activa" : "activo";
+}
+
+export function parseBirthDate(value: string): Date | null {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  if (!match) {
+    return null;
+  }
+
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+
+  if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900) {
+    return null;
+  }
+
+  const date = new Date(year, month - 1, day);
+  const isRealDate =
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day;
+
+  if (!isRealDate) {
+    return null;
+  }
+
+  const today = new Date();
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  if (date > todayStart) {
+    return null;
+  }
+
+  return date;
+}
+
+export function formatBirthDateLabel(date: Date): string {
+  const day = date.getDate();
+  const month = SPANISH_MONTHS_SHORT[date.getMonth()];
+  const year = date.getFullYear();
+  return `${day} ${month} ${year}`;
+}
+
+export function formatJoinedLabel(date: Date): string {
+  const month = SPANISH_MONTHS_SHORT[date.getMonth()];
+  const year = date.getFullYear();
+  return `${month} ${year}`;
+}
+
+export function calculateAgeYears(
+  birthDate: Date,
+  referenceDate: Date = new Date(),
+): number {
+  let age = referenceDate.getFullYear() - birthDate.getFullYear();
+  const monthDifference = referenceDate.getMonth() - birthDate.getMonth();
+  const hasNotHadBirthday =
+    monthDifference < 0 ||
+    (monthDifference === 0 && referenceDate.getDate() < birthDate.getDate());
+
+  if (hasNotHadBirthday) {
+    age -= 1;
+  }
+
+  return Math.max(0, age);
+}
+
+export function parseAllergyTags(value: string): string[] {
+  return value
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter((tag) => tag.length > 0);
+}
+
+export function getNextChildId(existingChildren: Child[]): string {
+  const maxId = existingChildren.reduce((currentMax, child) => {
+    const numericId = Number(child.id);
+    if (Number.isNaN(numericId)) {
+      return currentMax;
+    }
+    return Math.max(currentMax, numericId);
+  }, 0);
+
+  return String(maxId + 1);
+}
+
+export type CreateChildInput = {
+  fullName: string;
+  birthDate: string;
+  room: Room;
+  allergies: string;
+  medicalNotes: string;
+};
+
+export function createChildRecord(
+  input: CreateChildInput,
+  existingChildren: Child[],
+  referenceDate: Date = new Date(),
+): Child {
+  const trimmedFullName = input.fullName.trim();
+  const nameParts = trimmedFullName.split(/\s+/).filter(Boolean);
+  const firstName = nameParts[0] ?? trimmedFullName;
+  const lastName = nameParts.slice(1).join(" ");
+  const initial = (firstName.charAt(0) || "?").toUpperCase();
+
+  const parsedBirthDate = parseBirthDate(input.birthDate);
+  if (!parsedBirthDate) {
+    throw new Error("Invalid birth date");
+  }
+
+  const allergyTags = parseAllergyTags(input.allergies);
+  const allergyNote = input.allergies.trim() || undefined;
+  const medicalNotes = input.medicalNotes.trim();
+  const combinedNote = [allergyNote, medicalNotes].filter(Boolean).join(" ");
+
+  return {
+    id: getNextChildId(existingChildren),
+    firstName,
+    lastName,
+    ageYears: calculateAgeYears(parsedBirthDate, referenceDate),
+    initial,
+    avatarColor: AVATAR_COLORS[existingChildren.length % AVATAR_COLORS.length],
+    badge:
+      allergyTags.length > 0
+        ? { label: allergyTags[0].toUpperCase(), tone: "alert" }
+        : undefined,
+    parents: [],
+    birthDateLabel: formatBirthDateLabel(parsedBirthDate),
+    joinedLabel: formatJoinedLabel(referenceDate),
+    allergiesNote: combinedNote || undefined,
+    room: input.room,
+  };
+}
+
+export function addChildRecord(child: Child): void {
+  children.push(child);
 }
