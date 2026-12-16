@@ -1,8 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Child, CreateChildInput } from "@/app/lib/children-data";
-import { addChildRecord, createChildRecord } from "@/app/lib/children-data";
+import {
+  addChildRecord,
+  children as childrenStore,
+  createChildRecord,
+} from "@/app/lib/children-data";
 import { feedData } from "@/app/lib/feed-data";
 import { AddChildDialog } from "./add-child-dialog";
 import { ChildCard } from "./child-card";
@@ -24,6 +28,10 @@ export function ChildrenDirectory({ childList }: ChildrenDirectoryProps) {
   const [query, setQuery] = useState("");
   const [directoryChildren, setDirectoryChildren] = useState<Child[]>(childList);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+
+  useEffect(() => {
+    setDirectoryChildren([...childrenStore]);
+  }, []);
 
   const filteredChildren = useMemo(() => {
     const normalizedQuery = normalizeText(query);
