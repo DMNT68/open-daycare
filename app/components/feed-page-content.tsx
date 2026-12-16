@@ -82,6 +82,7 @@ export function FeedPageContent({
         onClose={handleCloseCreatePostDialog}
         onCreatePost={handleCreatePost}
         childrenList={availableChildren}
+        existingPosts={posts}
         currentUser={currentUser}
       />
     </>
