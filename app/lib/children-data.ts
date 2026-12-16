@@ -7,13 +7,28 @@ export type ChildBadge = {
 
 export type ParentStatus = "active" | "pending";
 
+export type ParentRelationship = "Mamá" | "Papá" | "Tutor/a";
+
+export const PARENT_RELATIONSHIPS = [
+  "Mamá",
+  "Papá",
+  "Tutor/a",
+] as const satisfies readonly ParentRelationship[];
+
 export type LinkedParent = {
   id: string;
   name: string;
   initial: string;
   avatarColor: string;
-  relationship: string;
+  relationship: ParentRelationship;
   status: ParentStatus;
+  email?: string;
+};
+
+export type LinkParentInput = {
+  name: string;
+  email: string;
+  relationship: ParentRelationship;
 };
 
 export const ROOMS = ["Sala Soles", "Sala Lunas", "Sala Estrellas"] as const;
@@ -399,4 +414,81 @@ export function createChildRecord(
 
 export function addChildRecord(child: Child): void {
   children.push(child);
+}
+
+const PARENT_AVATAR_COLORS = [
+  "bg-[#C9B6E8] text-white",
+  "bg-[#A9C7E8] text-white",
+  "bg-[#F4B8CC] text-white",
+  "bg-[#B9DEC4] text-[#3E8B62]",
+  "bg-[#F4DC8E] text-[#9A7B1E]",
+] as const;
+
+export function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+function slugifyName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+function getNextParentId(child: Child, parentName: string): string {
+  const baseId = slugifyName(parentName) || "parent";
+  const existingIds = new Set(child.parents.map((parent) => parent.id));
+
+  if (!existingIds.has(baseId)) {
+    return baseId;
+  }
+
+  let counter = 2;
+  while (existingIds.has(`${baseId}-${counter}`)) {
+    counter += 1;
+  }
+
+  return `${baseId}-${counter}`;
+}
+
+export function createLinkedParentRecord(
+  input: LinkParentInput,
+  child: Child,
+): LinkedParent {
+  const trimmedName = input.name.trim();
+  const trimmedEmail = input.email.trim();
+
+  return {
+    id: getNextParentId(child, trimmedName),
+    name: trimmedName,
+    initial: (trimmedName.charAt(0) || "?").toUpperCase(),
+    avatarColor:
+      PARENT_AVATAR_COLORS[child.parents.length % PARENT_AVATAR_COLORS.length],
+    relationship: input.relationship,
+    status: "pending",
+    email: trimmedEmail,
+  };
+}
+
+export function linkParentToChild(
+  childId: string,
+  input: LinkParentInput,
+): LinkedParent | null {
+  const child = getChildById(childId);
+  if (!child) {
+    return null;
+  }
+
+  const parent = createLinkedParentRecord(input, child);
+  child.parents.push(parent);
+
+  if (child.badge?.label === "VINCULAR" && child.parents.length > 0) {
+    child.badge = undefined;
+  }
+
+  return parent;
 }

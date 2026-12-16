@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   getParentStatusLabel,
   type LinkedParent,
@@ -9,7 +8,7 @@ import { PlusIcon } from "./icons";
 
 type LinkedParentsCardProps = {
   parents: LinkedParent[];
-  linkParentHref: string;
+  onLinkParentClick: () => void;
 };
 
 function getStatusBadgeLabel(parent: LinkedParent) {
@@ -22,7 +21,7 @@ function getStatusBadgeLabel(parent: LinkedParent) {
 
 export function LinkedParentsCard({
   parents,
-  linkParentHref,
+  onLinkParentClick,
 }: LinkedParentsCardProps) {
   return (
     <div className="rounded-2xl border border-[#ECE0D0] bg-[#FFFDF9] px-[18px] py-4">
@@ -61,9 +60,10 @@ export function LinkedParentsCard({
           </div>
         ))}
 
-        <Link
-          href={linkParentHref}
-          className="flex items-center gap-3 pt-2 transition-opacity hover:opacity-80"
+        <button
+          type="button"
+          onClick={onLinkParentClick}
+          className="flex items-center gap-3 pt-2 text-left transition-opacity hover:opacity-80"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-[#D8CBBA] text-[#B0A290]">
             <PlusIcon />
@@ -71,7 +71,7 @@ export function LinkedParentsCard({
           <span className="text-[14.5px] font-extrabold text-[#C5503A]">
             Vincular otro padre
           </span>
-        </Link>
+        </button>
       </div>
     </div>
   );

@@ -2,7 +2,11 @@
 
 import { useMemo, useState } from "react";
 import type { Child, CreateChildInput } from "@/app/lib/children-data";
-import { addChildRecord, createChildRecord } from "@/app/lib/children-data";
+import {
+  addChildRecord,
+  children as childrenStore,
+  createChildRecord,
+} from "@/app/lib/children-data";
 import { feedData } from "@/app/lib/feed-data";
 import { AddChildDialog } from "./add-child-dialog";
 import { ChildCard } from "./child-card";
@@ -21,8 +25,11 @@ function normalizeText(value: string) {
 }
 
 export function ChildrenDirectory({ childList }: ChildrenDirectoryProps) {
+  void childList;
   const [query, setQuery] = useState("");
-  const [directoryChildren, setDirectoryChildren] = useState<Child[]>(childList);
+  const [directoryChildren, setDirectoryChildren] = useState<Child[]>(() => [
+    ...childrenStore,
+  ]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
   const filteredChildren = useMemo(() => {

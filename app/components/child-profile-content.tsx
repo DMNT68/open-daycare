@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { ChildInfoList } from "@/app/components/child-info-list";
 import {
   ChevronLeftIcon,
@@ -8,14 +9,18 @@ import {
   WarningIcon,
 } from "@/app/components/icons";
 import { InitialAvatar } from "@/app/components/initial-avatar";
+import { LinkParentDialog } from "@/app/components/link-parent-dialog";
 import { LinkedParentsCard } from "@/app/components/linked-parents-card";
-import { getChildById } from "@/app/lib/children-data";
+import { getChildById, linkParentToChild } from "@/app/lib/children-data";
+import type { LinkParentInput } from "@/app/lib/children-data";
 
 type ChildProfileContentProps = {
   childId: string;
 };
 
 export function ChildProfileContent({ childId }: ChildProfileContentProps) {
+  const [isLinkParentDialogOpen, setIsLinkParentDialogOpen] = useState(false);
+  const [, setRefreshVersion] = useState(0);
   const child = getChildById(childId);
 
   if (!child) {
@@ -103,10 +108,21 @@ export function ChildProfileContent({ childId }: ChildProfileContentProps) {
 
           <LinkedParentsCard
             parents={child.parents}
-            linkParentHref={`/children/${child.id}/link-parent`}
+            onLinkParentClick={() => setIsLinkParentDialogOpen(true)}
           />
         </div>
       </div>
+
+      <LinkParentDialog
+        open={isLinkParentDialogOpen}
+        onClose={() => setIsLinkParentDialogOpen(false)}
+        onLinkParent={(input: LinkParentInput) => {
+          linkParentToChild(child.id, input);
+          setRefreshVersion((current) => current + 1);
+          setIsLinkParentDialogOpen(false);
+        }}
+        childName={`${child.firstName} ${child.lastName}`.trim()}
+      />
     </>
   );
 }
