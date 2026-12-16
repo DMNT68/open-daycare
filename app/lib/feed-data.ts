@@ -1,4 +1,11 @@
-export type PostKind = "achievement" | "activity" | "announcement";
+export type PostKind =
+  | "meal"
+  | "nap"
+  | "activity"
+  | "achievement"
+  | "mood"
+  | "photo"
+  | "announcement";
 
 export type FeedPost = {
   id: string;
@@ -10,11 +17,58 @@ export type FeedPost = {
   publishedBy: string;
   audienceLabel: string;
   body: string;
+  imageUrl?: string;
   hasPhotoPlaceholder?: boolean;
   photoLabel?: string;
   likes: number;
   comments: number;
 };
+
+export type PostTypeOption = {
+  kind: PostKind;
+  label: string;
+};
+
+export const POST_TYPE_OPTIONS: readonly PostTypeOption[] = [
+  { kind: "meal", label: "Comida" },
+  { kind: "nap", label: "Siesta" },
+  { kind: "activity", label: "Actividad" },
+  { kind: "achievement", label: "Logro" },
+  { kind: "mood", label: "Ánimo" },
+  { kind: "photo", label: "Foto" },
+  { kind: "announcement", label: "Anuncio" },
+] as const;
+
+export function createFeedPostId(existingPosts: FeedPost[]): string {
+  const maxNumber = existingPosts.reduce((currentMax, post) => {
+    const match = /^post-(\d+)$/.exec(post.id);
+    if (!match) {
+      return currentMax;
+    }
+    return Math.max(currentMax, Number(match[1]));
+  }, 0);
+
+  return `post-${maxNumber + 1}`;
+}
+
+export function formatPostAudienceLabel(
+  selectedChildNames: string[],
+  isWholeRoomSelected: boolean,
+): string {
+  if (isWholeRoomSelected) {
+    return "Para: toda la sala";
+  }
+
+  if (selectedChildNames.length === 1) {
+    return `Para: familia de ${selectedChildNames[0]}`;
+  }
+
+  if (selectedChildNames.length === 2) {
+    return `Para: familia de ${selectedChildNames[0]} y ${selectedChildNames[1]}`;
+  }
+
+  return `Para: ${selectedChildNames.length} niños`;
+}
 
 export type FeedData = {
   roomName: string;
