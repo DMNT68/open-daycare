@@ -1,13 +1,20 @@
-type ChildInfoItem = {
-  label: string;
-  value: string;
-};
-
 type ChildInfoListProps = {
-  items: ChildInfoItem[];
+  birthDateLabel: string;
+  room: string;
+  joinedLabel: string;
 };
 
-export function ChildInfoList({ items }: ChildInfoListProps) {
+export function ChildInfoList({
+  birthDateLabel,
+  room,
+  joinedLabel,
+}: ChildInfoListProps) {
+  const items = [
+    { label: "Fecha de nacimiento", value: birthDateLabel },
+    { label: "Sala", value: room },
+    { label: "Ingreso", value: joinedLabel },
+  ];
+
   return (
     <div className="overflow-hidden rounded-2xl border border-[#ECE0D0] bg-[#FFFDF9]">
       {items.map(({ label, value }) => (

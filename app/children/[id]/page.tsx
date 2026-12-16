@@ -12,7 +12,6 @@ import { InitialAvatar } from "@/app/components/initial-avatar";
 import { LinkedParentsCard } from "@/app/components/linked-parents-card";
 import { MobileShell } from "@/app/components/mobile-shell";
 import { children, getChildById } from "@/app/lib/children-data";
-import { feedData } from "@/app/lib/feed-data";
 
 type ChildProfilePageProps = PageProps<"/children/[id]">;
 type ChildProfileParams = ChildProfilePageProps["params"];
@@ -70,8 +69,6 @@ async function ChildProfileContent({ params }: { params: ChildProfileParams }) {
     notFound();
   }
 
-  const roomLabel = feedData.roomName.replace(/^Sala\s+/i, "");
-
   return (
     <>
       <Link
@@ -95,7 +92,7 @@ async function ChildProfileContent({ params }: { params: ChildProfileParams }) {
                 {child.firstName} {child.lastName}
               </h1>
               <p className="mt-[3px] text-[15px] text-[#94887B]">
-                {child.ageYears} años · {feedData.roomName}
+                {child.ageYears} años · {child.room}
               </p>
             </div>
             <Link
@@ -123,11 +120,9 @@ async function ChildProfileContent({ params }: { params: ChildProfileParams }) {
           )}
 
           <ChildInfoList
-            items={[
-              { label: "Fecha de nacimiento", value: child.birthDateLabel },
-              { label: "Sala", value: roomLabel },
-              { label: "Ingreso", value: child.joinedLabel },
-            ]}
+            birthDateLabel={child.birthDateLabel}
+            room={child.room}
+            joinedLabel={child.joinedLabel}
           />
         </div>
 
