@@ -87,18 +87,18 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `pnpm lint` y `pnpm build` pasan sin errores.
-- [ ] En `/children/[id]`, la acción “Vincular otro padre” abre un diálogo modal; no navega a `/children/[id]/link-parent`.
-- [ ] El diálogo reproduce la estructura de `references/pantallas/vincular-padre.dc.html` (título, subtítulo con nombre del niño, cierre, aviso, nombre, email, parentesco, bloque de código, CTA “Enviar invitación”).
-- [ ] El selector de parentesco ofrece exactamente `Mamá`, `Papá`, `Tutor/a` y preselecciona `Mamá`.
-- [ ] El bloque muestra el código fijo `7K4P9` y el texto “Vence en 7 días”.
-- [ ] “Nombre del padre/madre” y “Email” son obligatorios; email inválido muestra error inline en español; con errores el diálogo no se cierra ni guarda.
-- [ ] Guardar con datos válidos agrega el padre a “Padres vinculados” con estado pendiente, cierra el diálogo y limpia el formulario.
-- [ ] El padre creado muestra inicial, nombre, parentesco, estado “invitación enviada” y badge “PENDIENTE”.
-- [ ] Al vincular un padre a un niño sin padres vinculados (ej. `/children/4`), el badge `VINCULAR` deja de mostrarse en la sesión.
-- [ ] `/children/[id]/link-parent` redirige a `/children/[id]` (sin 404).
-- [ ] No hay llamadas a API, envío real de correo, persistencia, base de datos ni autenticación.
-- [ ] El código nuevo usa nombres en inglés, claros y descriptivos.
+- [x] `pnpm lint` y `pnpm build` pasan sin errores. (Evidencia: `pnpm lint` OK; `pnpm build` OK en Next.js 16.5.1/Turbopack, rutas estáticas generadas incluyendo `/children/[id]/link-parent`.)
+- [x] En `/children/[id]`, la acción “Vincular otro padre” abre un diálogo modal; no navega a `/children/[id]/link-parent`. (Evidencia: `app/components/linked-parents-card.tsx` usa `<button type="button" onClick={onLinkParentClick}>`; Playwright en `/children/1` mostró el dialog abierto en la misma URL.)
+- [x] El diálogo reproduce la estructura de `references/pantallas/vincular-padre.dc.html` (título, subtítulo con nombre del niño, cierre, aviso, nombre, email, parentesco, bloque de código, CTA “Enviar invitación”). (Evidencia: `app/components/link-parent-dialog.tsx`; snapshot Playwright mostró heading “Vincular padre”, subtítulo “a Mateo Fernández”, botón “Cerrar”, aviso, campos nombre/email, selector parentesco, bloque código y CTA “Enviar invitación”.)
+- [x] El selector de parentesco ofrece exactamente `Mamá`, `Papá`, `Tutor/a` y preselecciona `Mamá`. (Evidencia: `PARENT_RELATIONSHIPS = ["Mamá","Papá","Tutor/a"]` en `app/lib/children-data.ts`; snapshot Playwright mostró botón “Mamá” con estado `[pressed]` por defecto.)
+- [x] El bloque muestra el código fijo `7K4P9` y el texto “Vence en 7 días”. (Evidencia: constante UI en `app/components/link-parent-dialog.tsx`; snapshot Playwright mostró `7K4P9` y “Vence en 7 días”.)
+- [x] “Nombre del padre/madre” y “Email” son obligatorios; email inválido muestra error inline en español; con errores el diálogo no se cierra ni guarda. (Evidencia: `validateLinkParentForm` + `isValidEmail` en `app/lib/children-data.ts`; Playwright: submit vacío mostró “Ingresá el nombre del padre, madre o tutor.” y “Ingresá el email.”; email inválido mostró “Ingresá un email válido.”; el dialog siguió abierto.)
+- [x] Guardar con datos válidos agrega el padre a “Padres vinculados” con estado pendiente, cierra el diálogo y limpia el formulario. (Evidencia: `linkParentToChild` muta store y `LinkParentDialog` resetea/cierra; Playwright en `/children/1` agregó “Ana Pérez” y el dialog se cerró.)
+- [x] El padre creado muestra inicial, nombre, parentesco, estado “invitación enviada” y badge “PENDIENTE”. (Evidencia: snapshot Playwright mostró inicial `A`, “Ana Pérez”, “Mamá · invitación enviada”, badge `PENDIENTE`.)
+- [x] Al vincular un padre a un niño sin padres vinculados (ej. `/children/4`), el badge `VINCULAR` deja de mostrarse en la sesión. (Evidencia: `linkParentToChild` limpia `badge` cuando `VINCULAR` y hay padres; Playwright en sesión SPA: tras vincular en `/children/4`, la navegación client-side a `/children` mostró “Valentina Soto · 1 padre vinculado” sin badge `VINCULAR`. Se ajustó `children-directory.tsx` para leer el store en memoria en mount y reflejar mutaciones de sesión.)
+- [x] `/children/[id]/link-parent` redirige a `/children/[id]` (sin 404). (Evidencia: `app/children/[id]/link-parent/page.tsx` usa `redirect(\`/children/${id}\`)` y mantiene `generateStaticParams`; Playwright navegó a `/children/1/link-parent` y terminó en `/children/1`.)
+- [x] No hay llamadas a API, envío real de correo, persistencia, base de datos ni autenticación. (Evidencia: inspección de código; no hay `fetch`/server actions/DB; mutación solo en array en memoria `children`.)
+- [x] El código nuevo usa nombres en inglés, claros y descriptivos. (Evidencia: inspección de `LinkParentDialog`, `LinkParentFormValues/Errors`, `onLinkParentClick`, `createLinkedParentRecord`, `linkParentToChild`, `isValidEmail`, etc.; copy UI en español.)
 
 ## Decisiones
 
