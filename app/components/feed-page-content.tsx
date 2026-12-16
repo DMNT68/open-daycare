@@ -3,27 +3,27 @@
 import { useEffect, useState } from "react";
 import { FeedPostCard } from "@/app/components/feed-post-card";
 import { CameraIcon } from "@/app/components/icons";
-import type { FeedData, FeedPost } from "@/app/lib/feed-data";
+import { feedPosts, type FeedData, type FeedPost } from "@/app/lib/feed-data";
 
 type FeedPageContentProps = {
   feedData: FeedData;
 };
 
 export function FeedPageContent({ feedData }: FeedPageContentProps) {
-  const [posts, setPosts] = useState<FeedPost[]>(() => [...feedData.posts]);
+  const [posts, setPosts] = useState<FeedPost[]>(() => [...feedPosts]);
 
   const { greeting, roomName, dateLabel, childrenCount, currentUser } = feedData;
 
   useEffect(() => {
     function syncPosts() {
-      setPosts([...feedData.posts]);
+      setPosts([...feedPosts]);
     }
 
     window.addEventListener("feed-post-created", syncPosts);
     return () => {
       window.removeEventListener("feed-post-created", syncPosts);
     };
-  }, [feedData.posts]);
+  }, []);
 
   function handleOpenCreatePostDialog() {
     window.dispatchEvent(new CustomEvent("open-create-post-dialog"));
