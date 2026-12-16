@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { CreatePostDialog } from "./create-post-dialog";
+import { children as availableChildren } from "@/app/lib/children-data";
+import { addFeedPost, feedData } from "@/app/lib/feed-data";
+import type { FeedPost } from "@/app/lib/feed-data";
 import { CloseIcon, MenuIcon, SunLogoIcon } from "./icons";
 import { Sidebar } from "./sidebar";
 
@@ -11,8 +16,36 @@ type MobileShellProps = {
 
 export function MobileShell({ children }: MobileShellProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isCreatePostDialogOpen, setIsCreatePostDialogOpen] = useState(false);
+  const router = useRouter();
 
   const closeMenu = () => setIsMenuOpen(false);
+
+  function handleOpenCreatePostDialog() {
+    setIsCreatePostDialogOpen(true);
+  }
+
+  function handleCloseCreatePostDialog() {
+    setIsCreatePostDialogOpen(false);
+  }
+
+  function handleCreatePost(post: FeedPost) {
+    addFeedPost(post);
+    window.dispatchEvent(new CustomEvent("feed-post-created"));
+    setIsCreatePostDialogOpen(false);
+    router.push("/");
+  }
+
+  useEffect(() => {
+    function openDialog() {
+      setIsCreatePostDialogOpen(true);
+    }
+
+    window.addEventListener("open-create-post-dialog", openDialog);
+    return () => {
+      window.removeEventListener("open-create-post-dialog", openDialog);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isMenuOpen) {
@@ -38,7 +71,7 @@ export function MobileShell({ children }: MobileShellProps) {
   return (
     <div className="min-h-screen bg-[#F6ECDF] md:flex">
       <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 md:block">
-        <Sidebar />
+        <Sidebar onCreatePostClick={handleOpenCreatePostDialog} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col md:h-screen">
@@ -86,7 +119,10 @@ export function MobileShell({ children }: MobileShellProps) {
             className="absolute inset-0 h-full w-full bg-[#3F362E]/40"
           />
           <div className="relative flex h-full w-[280px] max-w-[85vw] flex-col shadow-2xl">
-            <Sidebar onNavigate={closeMenu} />
+            <Sidebar
+              onNavigate={closeMenu}
+              onCreatePostClick={handleOpenCreatePostDialog}
+            />
             <button
               type="button"
               aria-label="Cerrar menú"
@@ -98,6 +134,15 @@ export function MobileShell({ children }: MobileShellProps) {
           </div>
         </div>
       )}
+
+      <CreatePostDialog
+        open={isCreatePostDialogOpen}
+        onClose={handleCloseCreatePostDialog}
+        onCreatePost={handleCreatePost}
+        childrenList={availableChildren}
+        existingPosts={feedData.posts}
+        currentUser={feedData.currentUser}
+      />
     </div>
   );
 }

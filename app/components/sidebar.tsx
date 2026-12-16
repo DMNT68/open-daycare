@@ -37,9 +37,10 @@ function isActivePath(pathname: string, href: string) {
 
 type SidebarProps = {
   onNavigate?: () => void;
+  onCreatePostClick?: () => void;
 };
 
-export function Sidebar({ onNavigate }: SidebarProps) {
+export function Sidebar({ onNavigate, onCreatePostClick }: SidebarProps) {
   const pathname = usePathname();
   const { currentUser, roomName } = feedData;
 
@@ -63,14 +64,17 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         </span>
       </Link>
 
-      <Link
-        href="/crear-publicacion"
-        onClick={onNavigate}
+      <button
+        type="button"
+        onClick={() => {
+          onNavigate?.();
+          onCreatePostClick?.();
+        }}
         className="mb-[18px] flex w-full items-center justify-center gap-2 rounded-[14px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] px-3 py-3 text-[14.5px] font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(238,129,100,0.75)] transition-opacity hover:opacity-95"
       >
         <PlusIcon />
         Nueva publicación
-      </Link>
+      </button>
 
       <nav className="flex flex-1 flex-col gap-1">
         {navItems.map(({ label, href, Icon }) => {

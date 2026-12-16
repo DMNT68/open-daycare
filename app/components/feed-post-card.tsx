@@ -16,17 +16,41 @@ const postBadges: Record<
     textClassName: string;
   }
 > = {
-  achievement: {
-    label: "LOGRO",
-    containerClassName: "bg-[#CFEBD8]",
-    dotClassName: "bg-[#3E9B6C]",
-    textClassName: "text-[#3E9B6C]",
+  meal: {
+    label: "COMIDA",
+    containerClassName: "bg-[#F6E7B8]",
+    dotClassName: "bg-[#9A7B1E]",
+    textClassName: "text-[#9A7B1E]",
+  },
+  nap: {
+    label: "SIESTA",
+    containerClassName: "bg-[#E7DCF6]",
+    dotClassName: "bg-[#7B5FC0]",
+    textClassName: "text-[#7B5FC0]",
   },
   activity: {
     label: "ACTIVIDAD",
     containerClassName: "bg-[#C7E7F1]",
     dotClassName: "bg-[#2E89A6]",
     textClassName: "text-[#2E89A6]",
+  },
+  achievement: {
+    label: "LOGRO",
+    containerClassName: "bg-[#CFEBD8]",
+    dotClassName: "bg-[#3E9B6C]",
+    textClassName: "text-[#3E9B6C]",
+  },
+  mood: {
+    label: "ÁNIMO",
+    containerClassName: "bg-[#F9D2DE]",
+    dotClassName: "bg-[#C56486]",
+    textClassName: "text-[#C56486]",
+  },
+  photo: {
+    label: "FOTO",
+    containerClassName: "bg-[#FBD8CC]",
+    dotClassName: "bg-[#D9684A]",
+    textClassName: "text-[#D9684A]",
   },
   announcement: {
     label: "ANUNCIO",
@@ -80,7 +104,16 @@ export function FeedPostCard({ post }: FeedPostCardProps) {
 
       <p className="text-[15.5px] leading-[1.55] text-[#4A4038]">{post.body}</p>
 
-      {post.hasPhotoPlaceholder && post.photoLabel ? (
+      {post.imageUrl ? (
+        <div className="mt-3.5 overflow-hidden rounded-[16px] border border-[#E7DAC8] bg-[#F4ECE1]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- blob/object URLs from local file selection are not compatible with next/image optimization */}
+          <img
+            src={post.imageUrl}
+            alt={post.photoLabel ?? "Foto de la publicación"}
+            className="block h-[220px] w-full object-cover"
+          />
+        </div>
+      ) : post.hasPhotoPlaceholder && post.photoLabel ? (
         <Link
           href="/foto"
           className="mt-3.5 flex h-[200px] flex-col items-center justify-center gap-2 rounded-[16px] border-[1.5px] border-dashed border-[#DBCDBA] bg-[#F4ECE1] text-[#B0A290] transition-colors hover:bg-[#EFE5D7]"
