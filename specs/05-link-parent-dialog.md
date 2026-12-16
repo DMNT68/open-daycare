@@ -1,6 +1,6 @@
 # SPEC 05 — Vincular padre en diálogo
 
-> **Estado:** Aprobada
+> **Estado:** Implementada
 > **Depende de:** SPEC 02
 > **Fecha:** 2026-12-16
 > **Objetivo:** Permitir vincular un padre, madre o tutor a un niño desde su perfil mediante un diálogo modal mock, basado en `references/pantallas/vincular-padre.dc.html`.
@@ -96,7 +96,7 @@ Convenciones:
 - [x] Guardar con datos válidos agrega el padre a “Padres vinculados” con estado pendiente, cierra el diálogo y limpia el formulario. (Evidencia: `linkParentToChild` muta store y `LinkParentDialog` resetea/cierra; Playwright en `/children/1` agregó “Ana Pérez” y el dialog se cerró.)
 - [x] El padre creado muestra inicial, nombre, parentesco, estado “invitación enviada” y badge “PENDIENTE”. (Evidencia: snapshot Playwright mostró inicial `A`, “Ana Pérez”, “Mamá · invitación enviada”, badge `PENDIENTE`.)
 - [x] Al vincular un padre a un niño sin padres vinculados (ej. `/children/4`), el badge `VINCULAR` deja de mostrarse en la sesión. (Evidencia: `linkParentToChild` limpia `badge` cuando `VINCULAR` y hay padres; Playwright en sesión SPA: tras vincular en `/children/4`, la navegación client-side a `/children` mostró “Valentina Soto · 1 padre vinculado” sin badge `VINCULAR`. Se ajustó `children-directory.tsx` para leer el store en memoria en mount y reflejar mutaciones de sesión.)
-- [x] `/children/[id]/link-parent` redirige a `/children/[id]` (sin 404). (Evidencia: `app/children/[id]/link-parent/page.tsx` usa `redirect(\`/children/${id}\`)` y mantiene `generateStaticParams`; Playwright navegó a `/children/1/link-parent` y terminó en `/children/1`.)
+- [x] `/children/[id]/link-parent` redirige a `/children/[id]` (sin 404). (Evidencia: `app/children/[id]/link-parent/page.tsx` usa `redirect(\`/children/${id}\`)`y mantiene`generateStaticParams`; Playwright navegó a `/children/1/link-parent`y terminó en`/children/1`.)
 - [x] No hay llamadas a API, envío real de correo, persistencia, base de datos ni autenticación. (Evidencia: inspección de código; no hay `fetch`/server actions/DB; mutación solo en array en memoria `children`.)
 - [x] El código nuevo usa nombres en inglés, claros y descriptivos. (Evidencia: inspección de `LinkParentDialog`, `LinkParentFormValues/Errors`, `onLinkParentClick`, `createLinkedParentRecord`, `linkParentToChild`, `isValidEmail`, etc.; copy UI en español.)
 
