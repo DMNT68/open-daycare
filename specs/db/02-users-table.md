@@ -125,7 +125,7 @@ Convenciones:
 ## Criterios de aceptación
 
 - [ ] Existen los dos archivos de migración con el SQL documentado y se aplicaron por MCP con nombres `create_users_table` y `seed_daycare_and_staff_user`.
-- [ ] `list_migrations` muestra las versiones `20261217180000` y `20261217181000`.
+- [ ] `list_migrations` incluye las migraciones `create_users_table` y `seed_daycare_and_staff_user` (las versiones numéricas remotas las asigna MCP `apply_migration`; los archivos locales conservan `20261217180000` y `20261217181000`).
 - [ ] `list_tables` (`public`, verbose) muestra `public.users` con `id`, `daycare_id`, `role`, `status`, `full_name`, `avatar_url`, `notify_on_post`, `daily_summary_enabled`, `created_at`, `updated_at` y `rls_enabled: true`.
 - [ ] La PK de `public.users` es `id` y tiene FK a `auth.users(id) ON DELETE CASCADE` y FK a `public.daycares(id)`.
 - [ ] Los enums `public.user_role` y `public.user_status` existen con exactamente (`staff`, `parent`, `admin`) y (`pending`, `active`).
