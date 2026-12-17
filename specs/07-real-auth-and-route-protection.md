@@ -1,6 +1,6 @@
 # SPEC 07 — Autenticación real y protección de rutas
 
-> **Estado:** implementado
+> **Estado:** Aprobada
 > **Depende de:** SPEC 01, SPEC 03
 > **Fecha:** 2026-12-17
 > **Objetivo:** Reemplazar el login mock por autenticación real de email y contraseña contra Supabase, agregar logout real desde el sidebar y proteger las rutas de la aplicación con `getUser()` en `proxy.ts`.
