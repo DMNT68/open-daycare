@@ -1,6 +1,6 @@
 # SPEC DB-02 — Tabla `users` y enums de usuario
 
-> **Estado:** Aprobada
+> **Estado:** Implementada
 > **Depende de:** SPEC DB-01
 > **Fecha:** 2026-12-17
 > **Objetivo:** Crear en Supabase la tabla `public.users` con sus enums `user_role` y `user_status`, sus relaciones con `daycares` y `auth.users`, y un usuario staff de prueba.
@@ -124,16 +124,16 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] Existen los dos archivos de migración con el SQL documentado y se aplicaron por MCP con nombres `create_users_table` y `seed_daycare_and_staff_user`.
-- [ ] `list_migrations` incluye las migraciones `create_users_table` y `seed_daycare_and_staff_user` (las versiones numéricas remotas las asigna MCP `apply_migration`; los archivos locales conservan `20261217180000` y `20261217181000`).
-- [ ] `list_tables` (`public`, verbose) muestra `public.users` con `id`, `daycare_id`, `role`, `status`, `full_name`, `avatar_url`, `notify_on_post`, `daily_summary_enabled`, `created_at`, `updated_at` y `rls_enabled: true`.
-- [ ] La PK de `public.users` es `id` y tiene FK a `auth.users(id) ON DELETE CASCADE` y FK a `public.daycares(id)`.
-- [ ] Los enums `public.user_role` y `public.user_status` existen con exactamente (`staff`, `parent`, `admin`) y (`pending`, `active`).
-- [ ] Existe exactamente 1 fila en `public.daycares` con nombre `Guardería Sala Soles` y exactamente 1 usuario staff en `public.users` vinculado a esa guardería.
-- [ ] El usuario `staff@opendaycare.local` existe en `auth.users`, su `id` coincide con el de `public.users` y la contraseña verificada con `crypt` es válida.
-- [ ] Los defaults son: `status = active`, `notify_on_post = true`, `daily_summary_enabled = true`, `created_at`/`updated_at = now()`; `avatar_url` acepta NULL.
-- [ ] Reejecutar la migración de seed no crea una segunda guardería ni un segundo usuario.
-- [ ] No se crearon otros enums, tablas, políticas RLS, triggers ni código en Next.js.
+- [x] Existen los dos archivos de migración con el SQL documentado y se aplicaron por MCP con nombres `create_users_table` y `seed_daycare_and_staff_user`.
+- [x] `list_migrations` incluye las migraciones `create_users_table` y `seed_daycare_and_staff_user` (las versiones numéricas remotas las asigna MCP `apply_migration`; los archivos locales conservan `20261217180000` y `20261217181000`).
+- [x] `list_tables` (`public`, verbose) muestra `public.users` con `id`, `daycare_id`, `role`, `status`, `full_name`, `avatar_url`, `notify_on_post`, `daily_summary_enabled`, `created_at`, `updated_at` y `rls_enabled: true`.
+- [x] La PK de `public.users` es `id` y tiene FK a `auth.users(id) ON DELETE CASCADE` y FK a `public.daycares(id)`.
+- [x] Los enums `public.user_role` y `public.user_status` existen con exactamente (`staff`, `parent`, `admin`) y (`pending`, `active`).
+- [x] Existe exactamente 1 fila en `public.daycares` con nombre `Guardería Sala Soles` y exactamente 1 usuario staff en `public.users` vinculado a esa guardería.
+- [x] El usuario `staff@opendaycare.local` existe en `auth.users`, su `id` coincide con el de `public.users` y la contraseña verificada con `crypt` es válida.
+- [x] Los defaults son: `status = active`, `notify_on_post = true`, `daily_summary_enabled = true`, `created_at`/`updated_at = now()`; `avatar_url` acepta NULL.
+- [x] Reejecutar la migración de seed no crea una segunda guardería ni un segundo usuario.
+- [x] No se crearon otros enums, tablas, políticas RLS, triggers ni código en Next.js.
 
 ## Decisiones
 
