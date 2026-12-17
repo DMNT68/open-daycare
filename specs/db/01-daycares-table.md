@@ -1,6 +1,6 @@
 # SPEC DB-01 — Tabla `daycares` y patrón de migraciones
 
-> **Estado:** Aprobada
+> **Estado:** Implementada
 > **Depende de:** —
 > **Fecha:** 2026-12-17
 > **Objetivo:** Crear la primera tabla `public.daycares` en Supabase y establecer el patrón de migraciones SQL del proyecto.
@@ -64,14 +64,14 @@ Patrón de migraciones (aplica a futuras specs DB):
 
 ## Criterios de aceptación
 
-- [ ] Existe `supabase/migrations/20261217120000_create_daycares_table.sql` con el SQL de `public.daycares` + `enable row level security`.
-- [ ] El SQL usa `create table if not exists`, `id uuid primary key default gen_random_uuid()`, `name text not null`, `created_at timestamptz not null default now()`.
-- [ ] La migración se aplicó en Supabase (`izwfnbkcauvxuyghjcqt`) mediante MCP `apply_migration` con name `create_daycares_table`.
-- [ ] MCP `list_tables` (schema `public`) muestra `public.daycares` con columnas `id`, `name`, `created_at` y RLS habilitado.
-- [ ] Un `insert` de prueba en `public.daycares` y su `select` posterior funcionan por MCP.
-- [ ] El registro de prueba no queda persistido al finalizar la verificación (tabla vacía).
-- [ ] No se crearon tablas/enums/políticas adicionales fuera de `public.daycares`.
-- [ ] El spec documenta el patrón de migraciones para futuras specs DB (archivo local + `apply_migration` + mismo SQL).
+- [x] Existe `supabase/migrations/20261217120000_create_daycares_table.sql` con el SQL de `public.daycares` + `enable row level security`.
+- [x] El SQL usa `create table if not exists`, `id uuid primary key default gen_random_uuid()`, `name text not null`, `created_at timestamptz not null default now()`.
+- [x] La migración se aplicó en Supabase (`izwfnbkcauvxuyghjcqt`) mediante MCP `apply_migration` con name `create_daycares_table`.
+- [x] MCP `list_tables` (schema `public`) muestra `public.daycares` con columnas `id`, `name`, `created_at` y RLS habilitado.
+- [x] Un `insert` de prueba en `public.daycares` y su `select` posterior funcionan por MCP.
+- [x] El registro de prueba no queda persistido al finalizar la verificación (tabla vacía).
+- [x] No se crearon tablas/enums/políticas adicionales fuera de `public.daycares`.
+- [x] El spec documenta el patrón de migraciones para futuras specs DB (archivo local + `apply_migration` + mismo SQL).
 
 ## Decisiones
 
