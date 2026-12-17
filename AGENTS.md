@@ -58,11 +58,20 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 - Playwright: screenshots y cualquier cosa relacionada con Playwright tiene que estar en la carpeta `.playwright-mcp`.
 - Context7: usar para documentación actualizada de librerías/frameworks antes de implementar APIs o comportamiento dependiente de versión.
+- Supabase: MCP remoto configurado en `opencode.json` (proyecto `izwfnbkcauvxuyghjcqt`). Usar para DB, migraciones, debugging, logs, Edge Functions y gestión del proyecto. Antes de cambios de esquema, inspeccionar tablas existentes; preferir migraciones seguras y revisar seguridad/rendimiento.
 
-## Spect driven development - Skills
+## Supabase / Base de datos
 
-- /spec Usaremos este habilidad para crear las especificaciones.
-- /spec-impl Usaremmos esta skill para hacer las implementaciones de la especificación.
+- Proyecto Supabase conectado por MCP remoto (`opencode.json`).
+- Referencia de esquema (no implementado): `../07-DB-Schema` (configurada en `references.docs` de `opencode.json`).
+- Para tareas de DB/schema, cargar la skill `supabase-postgres-best-practices`; para tareas generales de Supabase, cargar `supabase`.
+
+## Skills
+
+- `/spec` (`.agents/skills/spec/SKILL.md`): crear especificaciones de pantallas y funcionalidades.
+- `/spec-impl` (`.agents/skills/spec-impl/SKILL.md`): implementar especificaciones de pantallas y funcionalidades.
+- `supabase` (`.agents/skills/supabase/SKILL.md`): usar en cualquier tarea de Supabase (DB, Auth, Storage, Realtime, Edge Functions, CLI/MCP, debugging, logs).
+- `supabase-postgres-best-practices` (`.agents/skills/supabase-postgres-best-practices/SKILL.md`): cargar antes de diseñar/cambiar esquema, migraciones, RLS, índices, queries, funciones o diagnosticar rendimiento/seguridad en Postgres.
 
 ## Spect driven development - Agentes y comandos
 
