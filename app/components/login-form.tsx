@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { loginAction } from "@/app/auth/actions";
 
 type LoginFormValues = {
   email: string;
@@ -42,7 +42,7 @@ function validateLoginForm(values: LoginFormValues): LoginFormErrors {
 }
 
 export function LoginForm() {
-  const router = useRouter();
+  const [state, formAction, isPending] = useActionState(loginAction, {});
   const [values, setValues] = useState<LoginFormValues>(initialValues);
   const [errors, setErrors] = useState<LoginFormErrors>({});
 
@@ -55,20 +55,16 @@ export function LoginForm() {
     };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
     const nextErrors = validateLoginForm(values);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
-      return;
+      event.preventDefault();
     }
-
-    router.push("/");
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form action={formAction} onSubmit={handleSubmit} noValidate>
       <div className="mb-[18px]">
         <label
           htmlFor="login-email"
@@ -136,9 +132,19 @@ export function LoginForm() {
         </Link>
       </div>
 
+      {state.error ? (
+        <p
+          role="alert"
+          className="mb-4 text-[13.5px] font-semibold text-[#C5503A]"
+        >
+          {state.error}
+        </p>
+      ) : null}
+
       <button
         type="submit"
-        className="block w-full cursor-pointer rounded-[15px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] px-4 py-[15px] text-[16px] font-extrabold text-white shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)] transition-opacity hover:opacity-95"
+        disabled={isPending}
+        className="block w-full cursor-pointer rounded-[15px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] px-4 py-[15px] text-[16px] font-extrabold text-white shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)] transition-opacity hover:opacity-95 disabled:opacity-70"
       >
         Iniciar sesión
       </button>
