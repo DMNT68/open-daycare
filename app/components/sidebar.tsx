@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
 import { feedData } from "@/app/lib/feed-data";
+import { logoutAction } from "@/app/auth/actions";
 import {
   BellIcon,
   ChildrenIcon,
@@ -110,15 +111,20 @@ export function Sidebar({ onNavigate, onCreatePostClick }: SidebarProps) {
             </div>
             <div className="text-xs text-[#A89A8B]">{currentUser.role}</div>
           </div>
-          <Link
-            href="/login"
-            onClick={onNavigate}
-            title="Cerrar sesión"
-            aria-label="Cerrar sesión"
-            className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-[#F6ECDF] text-[#94887B] transition-colors hover:bg-[#EFE1D2] hover:text-[#6E6359]"
+          <form
+            action={logoutAction}
+            onSubmit={() => onNavigate?.()}
+            className="shrink-0"
           >
-            <LogoutIcon />
-          </Link>
+            <button
+              type="submit"
+              title="Cerrar sesión"
+              aria-label="Cerrar sesión"
+              className="flex size-8 items-center justify-center rounded-[10px] bg-[#F6ECDF] text-[#94887B] transition-colors hover:bg-[#EFE1D2] hover:text-[#6E6359]"
+            >
+              <LogoutIcon />
+            </button>
+          </form>
         </div>
       </div>
     </div>
