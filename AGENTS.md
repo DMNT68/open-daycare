@@ -67,6 +67,12 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 - Para tareas de DB/schema, cargar la skill `supabase-postgres-best-practices`; para tareas generales de Supabase, cargar `supabase`.
 - **Siempre usar migraciones para cualquier cambio/manipulación de base de datos** (crear/alterar tablas, columnas, índices, RLS, funciones, triggers, enums, etc.). No aplicar cambios DDL ad-hoc sin migración.
 - Patrón de migración: crear archivo SQL versionado en `supabase/migrations/<YYYYMMDDHHMMSS>_<snake_case_name>.sql` y aplicar el **mismo SQL** por MCP `apply_migration` con `name: "<snake_case_name>"`. Antes de aplicar, inspeccionar tablas existentes (`list_tables`). Para DDL usar `apply_migration` (no `execute_sql`).
+- **Integración en la app (Next.js):** usar los paquetes oficiales `@supabase/supabase-js` y `@supabase/ssr` para interactuar con Supabase desde la aplicación. No crear clientes ad-hoc; usar los helpers:
+  - `utils/supabase/server.ts` → `createClient()` para Server Components/Server Actions/Route Handlers (cookies via `next/headers`).
+  - `utils/supabase/client.ts` → `createClient()` para Client Components (browser).
+  - `utils/supabase/middleware.ts` → `updateSession(request)` para refrescar sesión.
+- `proxy.ts` (raíz, convención Next.js 16; no `middleware.ts`) llama a `updateSession` para mantener la sesión/auth cookies sincronizadas. Respetar este patrón al agregar auth/protección de rutas.
+- Variables de entorno: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en `.env` (no commitear secretos; `.env*` está ignorado, ver `.env.template`).
 
 ## Skills
 
