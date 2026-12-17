@@ -65,6 +65,8 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 - Proyecto Supabase conectado por MCP remoto (`opencode.json`).
 - Referencia de esquema (no implementado): `../07-DB-Schema` (configurada en `references.docs` de `opencode.json`).
 - Para tareas de DB/schema, cargar la skill `supabase-postgres-best-practices`; para tareas generales de Supabase, cargar `supabase`.
+- **Siempre usar migraciones para cualquier cambio/manipulación de base de datos** (crear/alterar tablas, columnas, índices, RLS, funciones, triggers, enums, etc.). No aplicar cambios DDL ad-hoc sin migración.
+- Patrón de migración: crear archivo SQL versionado en `supabase/migrations/<YYYYMMDDHHMMSS>_<snake_case_name>.sql` y aplicar el **mismo SQL** por MCP `apply_migration` con `name: "<snake_case_name>"`. Antes de aplicar, inspeccionar tablas existentes (`list_tables`). Para DDL usar `apply_migration` (no `execute_sql`).
 
 ## Skills
 
