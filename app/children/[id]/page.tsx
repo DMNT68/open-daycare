@@ -7,6 +7,8 @@ import { getChildById } from "@/app/lib/children-db";
 type ChildProfilePageProps = PageProps<"/children/[id]">;
 type ChildProfileParams = ChildProfilePageProps["params"];
 
+export const instant = false;
+
 export async function generateMetadata({
 	params,
 }: ChildProfilePageProps): Promise<Metadata> {

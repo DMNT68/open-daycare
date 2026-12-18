@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createChildAction, type CreateChildActionState } from "@/app/children/actions";
@@ -88,7 +88,20 @@ export function AddChildDialog({
 		allergies: "",
 		medicalNotes: "",
 	});
-	const [errors, setErrors] = useState<AddChildFormErrors>({});
+	const [localErrors, setLocalErrors] = useState<AddChildFormErrors>({});
+	const [serverErrorsDismissed, setServerErrorsDismissed] = useState(false);
+
+	const resetForm = useCallback(() => {
+		setValues({
+			fullName: "",
+			birthDate: "",
+			roomId: rooms[0]?.id ?? "",
+			allergies: "",
+			medicalNotes: "",
+		});
+		setLocalErrors({});
+		setServerErrorsDismissed(false);
+	}, [rooms]);
 
 	useEffect(() => {
 		const dialog = dialogRef.current;
@@ -114,26 +127,15 @@ export function AddChildDialog({
 		resetForm();
 		onCreated();
 		router.refresh();
-	}, [state.success, onCreated, router]);
+	}, [state.success, onCreated, router, resetForm]);
 
-	useEffect(() => {
-		if (!state.fieldErrors) {
-			return;
-		}
-
-		setErrors(state.fieldErrors);
-	}, [state.fieldErrors]);
-
-	function resetForm() {
-		setValues({
-			fullName: "",
-			birthDate: "",
-			roomId: rooms[0]?.id ?? "",
-			allergies: "",
-			medicalNotes: "",
-		});
-		setErrors({});
-	}
+	const errors: AddChildFormErrors = serverErrorsDismissed
+		? localErrors
+		: {
+				fullName: localErrors.fullName ?? state.fieldErrors?.fullName,
+				birthDate: localErrors.birthDate ?? state.fieldErrors?.birthDate,
+				roomId: localErrors.roomId ?? state.fieldErrors?.roomId,
+			};
 
 	function handleClose() {
 		resetForm();
@@ -154,7 +156,8 @@ export function AddChildDialog({
 
 	function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		const nextErrors = validateAddChildForm(values);
-		setErrors(nextErrors);
+		setLocalErrors(nextErrors);
+		setServerErrorsDismissed(false);
 
 		if (Object.keys(nextErrors).length > 0) {
 			event.preventDefault();
@@ -215,7 +218,8 @@ export function AddChildDialog({
 									...current,
 									fullName: event.target.value,
 								}));
-								setErrors((current) => ({ ...current, fullName: undefined }));
+								setLocalErrors((current) => ({ ...current, fullName: undefined }));
+								setServerErrorsDismissed(true);
 							}}
 							placeholder="Ej. Martina López"
 							className={inputClassName(Boolean(errors.fullName))}
@@ -243,7 +247,8 @@ export function AddChildDialog({
 									onChange={(event: ChangeEvent<HTMLInputElement>) => {
 										const maskedValue = formatBirthDateMask(event.target.value);
 										setValues((current) => ({ ...current, birthDate: maskedValue }));
-										setErrors((current) => ({ ...current, birthDate: undefined }));
+										setLocalErrors((current) => ({ ...current, birthDate: undefined }));
+										setServerErrorsDismissed(true);
 									}}
 									placeholder="dd/mm/aaaa"
 									maxLength={10}
@@ -274,7 +279,8 @@ export function AddChildDialog({
 												...current,
 												roomId: event.target.value,
 											}));
-											setErrors((current) => ({ ...current, roomId: undefined }));
+											setLocalErrors((current) => ({ ...current, roomId: undefined }));
+											setServerErrorsDismissed(true);
 										}}
 										className={`${inputClassName(Boolean(errors.roomId))} appearance-none pr-10 font-bold`}
 										aria-invalid={Boolean(errors.roomId)}
