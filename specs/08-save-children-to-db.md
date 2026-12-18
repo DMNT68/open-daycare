@@ -123,17 +123,17 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] Existe la migración `supabase/migrations/20261218140000_create_children_table.sql` con `child_status` y `public.children` según el schema de referencia.
-- [ ] La tabla `children` tiene FK `room_id -> rooms.id` y los campos/defaults definidos (`enrolled_at` default día, `photo_consent` default true, `status` default `active`, `allergy_tags` default `{}`).
-- [ ] RLS está habilitado en `children`: usuario autenticado puede `select`; solo staff/admin puede `insert`.
-- [ ] El diálogo "Agregar niño" muestra salas cargadas desde BD (no constante hardcodeada para este flujo).
-- [ ] Guardar un niño válido inserta un registro en `public.children` con `room_id` correcto y `allergy_tags` normalizados.
-- [ ] Errores de validación o de servidor se muestran inline en español y el diálogo no se cierra en error.
-- [ ] `/children` lee y muestra niños desde BD; con tabla vacía muestra un empty state claro y CTA de alta.
-- [ ] `/children/[id]` lee el niño desde BD y muestra nombre, edad, sala, fecha de nacimiento e ingreso.
-- [ ] El flujo no usa API routes para este alta; usa Server Action y cliente Supabase SSR (`@/supabase/ssr`).
-- [ ] No se agregan seeds de niños mock ni migraciones ad-hoc fuera de `supabase/migrations/`.
-- [ ] `pnpm lint` y `pnpm build` pasan.
+- [x] Existe la migración `supabase/migrations/20261218140000_create_children_table.sql` con `child_status` y `public.children` según el schema de referencia. — Evidencia: archivo `supabase/migrations/20261218140000_create_children_table.sql:1-39`; `list_migrations` muestra `create_children_table` aplicada (versión `20261218215320`).
+- [x] La tabla `children` tiene FK `room_id -> rooms.id` y los campos/defaults definidos (`enrolled_at` default día, `photo_consent` default true, `status` default `active`, `allergy_tags` default `{}`). — Evidencia: `information_schema.columns` devuelve `CURRENT_DATE`, `true`, `'active'::child_status` y `'{}'::text[]`; `pg_constraint` devuelve `children_room_id_fkey → rooms(id)`.
+- [x] RLS está habilitado en `children`: usuario autenticado puede `select`; solo staff/admin puede `insert`. — Evidencia: `pg_policies` con SELECT `to authenticated using (true)` e INSERT con `with check (exists(... u.id = auth.uid() and u.role in ('staff','admin')))`; insert anón vía REST rechazado con `42501` y sin filas nuevas, mientras el alta con sesión staff sí insertó.
+- [x] El diálogo "Agregar niño" muestra salas cargadas desde BD (no constante hardcodeada para este flujo). — Evidencia: se aplicó `supabase/migrations/20261218150000_add_rooms_select_policy.sql` (RLS de `rooms` no tenía política SELECT); `public.rooms` devolvió 3 filas y Playwright mostró Estrellas/Lunas/Soles en `select[name="roomId"]` (`.playwright-mcp/spec-08/02-dialog-rooms-from-db.png`).
+- [x] Guardar un niño válido inserta un registro en `public.children` con `room_id` correcto y `allergy_tags` normalizados. — Evidencia: fila `ae0ce120-64b6-4b9f-a6ff-52e853e118d9` con `room_id=b971fb59-...` (Sala Soles), `birth_date=2021-03-15`, `allergy_tags={mani,lactosa}`, `enrolled_at=2026-12-18`, `photo_consent=true`, `status=active` (`.playwright-mcp/spec-08/04-list-with-child.png`).
+- [x] Errores de validación o de servidor se muestran inline en español y el diálogo no se cierra en error. — Evidencia: submit vacío mostró "Ingresá el nombre completo." e "Ingresá la fecha de nacimiento."; la validación devuelta por el servidor mostró "Seleccioná una sala."; en ambos casos `<dialog>` siguió abierto y no se insertaron filas (`.playwright-mcp/spec-08/03-inline-validation.png`, `06-server-validation-inline.png`).
+- [x] `/children` lee y muestra niños desde BD; con tabla vacía muestra un empty state claro y CTA de alta. — Evidencia: con 0 filas se vio "Todavía no hay niños cargados." y "0 niños" (`.playwright-mcp/spec-08/01-empty-state.png`); tras el alta, "1 niños" y link al UUID, presente tras recargar; `app/children/page.tsx` obtiene `getChildren()`/`getRooms()` dentro de `<Suspense>`.
+- [x] `/children/[id]` lee el niño desde BD y muestra nombre, edad, sala, fecha de nacimiento e ingreso. — Evidencia: `/children/ae0ce120-...` mostró "Martina López", "5 años · Sala Soles", "Fecha de nacimiento 15 mar 2021" e "Ingreso dic 2026", y persiste tras recarga (`.playwright-mcp/spec-08/05-profile-from-db.png`); `app/children/[id]/page.tsx` consulta `getChildById(id)`.
+- [x] El flujo no usa API routes para este alta; usa Server Action y cliente Supabase SSR (`@/supabase/ssr`). — Evidencia: `app/children/actions.ts` declara `"use server"` y `createChildAction`, con `createClient()` de `@/utils/supabase/server`; `app/components/add-child-dialog.tsx` usa `useActionState(createChildAction, ...)`; no existe `app/api/children/*`.
+- [x] No se agregan seeds de niños mock ni migraciones ad-hoc fuera de `supabase/migrations/`. — Evidencia: `public.children` inició con 0 filas; el único cambio de BD del spec es la política de SELECT de `rooms`, versionada en `supabase/migrations/20261218150000_add_rooms_select_policy.sql`; no hay INSERTs de niños mock.
+- [x] `pnpm lint` y `pnpm build` pasan. — Evidencia: `pnpm lint` y `pnpm exec tsc --noEmit` sin salida; `pnpm build` completó 42/42 páginas con Cache Components (corrección: `<Suspense>` en `/children` y `export const instant = false` en `/children/[id]`).
 
 ## Decisiones
 
