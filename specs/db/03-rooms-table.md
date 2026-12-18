@@ -1,6 +1,6 @@
 # SPEC DB-03 — Tabla `rooms` y seed inicial de salas
 
-> **Estado:** Aprobada
+> **Estado:** Implementada
 > **Depende de:** SPEC DB-01
 > **Fecha:** 2026-12-18
 > **Objetivo:** Crear la tabla `public.rooms` en Supabase e insertar las 3 salas hardcodeadas actuales como registros de la guardería existente.
@@ -74,14 +74,14 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] Existe `supabase/migrations/20261218120000_create_rooms_table.sql` con el SQL de creación + seed.
-- [ ] La migración se aplicó en Supabase con `apply_migration` (`name: create_rooms_table`) sin error.
-- [ ] Existe la tabla `public.rooms` con columnas `id` (uuid, PK, default `gen_random_uuid()`), `daycare_id` (uuid, not null, FK a `public.daycares.id`), `name` (text, not null), `created_at` (timestamptz, not null, default `now()`).
-- [ ] `public.rooms` tiene la restricción única `(daycare_id, name)`.
-- [ ] `public.rooms` tiene RLS habilitado y no tiene policies.
-- [ ] Existen exactamente los registros `Sala Soles`, `Sala Lunas`, `Sala Estrellas` asociados a `Guardería Sala Soles`.
-- [ ] El seed no hardcodea UUIDs y no duplica filas si se ejecuta en un estado donde ya existen esas salas.
-- [ ] No se modificó código de la app ni se conectó la UI a Supabase.
+- [x] Existe `supabase/migrations/20261218120000_create_rooms_table.sql` con el SQL de creación + seed.
+- [x] La migración se aplicó en Supabase con `apply_migration` (`name: create_rooms_table`) sin error.
+- [x] Existe la tabla `public.rooms` con columnas `id` (uuid, PK, default `gen_random_uuid()`), `daycare_id` (uuid, not null, FK a `public.daycares.id`), `name` (text, not null), `created_at` (timestamptz, not null, default `now()`).
+- [x] `public.rooms` tiene la restricción única `(daycare_id, name)`.
+- [x] `public.rooms` tiene RLS habilitado y no tiene policies.
+- [x] Existen exactamente los registros `Sala Soles`, `Sala Lunas`, `Sala Estrellas` asociados a `Guardería Sala Soles`.
+- [x] El seed no hardcodea UUIDs y no duplica filas si se ejecuta en un estado donde ya existen esas salas.
+- [x] No se modificó código de la app ni se conectó la UI a Supabase.
 
 ## Decisiones
 
