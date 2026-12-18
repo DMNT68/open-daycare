@@ -1,6 +1,6 @@
 # SPEC 07 — Autenticación real y protección de rutas
 
-> **Estado:** Aprobada
+> **Estado:** Implementada
 > **Depende de:** SPEC 01, SPEC 03
 > **Fecha:** 2026-12-17
 > **Objetivo:** Reemplazar el login mock por autenticación real de email y contraseña contra Supabase, agregar logout real desde el sidebar y proteger las rutas de la aplicación con `getUser()` en `proxy.ts`.
@@ -93,24 +93,24 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `pnpm lint` y `pnpm build` pasan sin errores.
-- [ ] Enviar el formulario de `/login` con credenciales válidas contra Supabase crea la sesión y navega a `/`.
-- [ ] Enviar credenciales incorrectas muestra "Email o contraseña incorrectos." y permanece en `/login`.
-- [ ] El formulario sigue validando email inválido y contraseña vacía inline antes de llamar a Supabase.
-- [ ] El formulario envía únicamente los campos `email` y `password` al Server Action.
-- [ ] Sin sesión, acceder a `/`, `/children`, `/announcements`, `/my-account` o cualquier otra ruta no pública redirige a `/login`.
-- [ ] Sin sesión, `/login`, `/activate-account`, `/forgot-password` y rutas `/auth/*` son accesibles sin redirección.
-- [ ] Con sesión iniciada, acceder a `/login` redirige a `/`.
-- [ ] La sesión persiste al recargar la página (cookies refrescados por `updateSession`).
-- [ ] El botón "Cerrar sesión" del sidebar llama a `signOut`, limpia la sesión y redirige a `/login`.
-- [ ] Después de cerrar sesión, intentar entrar a `/` redirige a `/login`.
-- [ ] El diseño visual de `/login` y del sidebar no cambia respecto a SPEC 01/SPEC 03.
-- [ ] No se agrega `middleware.ts`; `proxy.ts` sigue siendo el único archivo de proxy y delega en `updateSession`.
-- [ ] No se usa `getSession()` para decidir redirecciones; se usa `getUser()`.
-- [ ] No se implementan signUp, recuperación real, roles de negocio, RLS distinto al `select` del propio perfil ni persistencia de datos de dominio.
-- [ ] El código nuevo usa nombres en inglés, claros y descriptivos, con copy visible en español.
-- [ ] El sidebar usa `full_name` y `role` de `public.users` del usuario autenticado, con fallback temporal a los datos mock si no hay perfil.
-- [ ] `public.users` permite `select` al usuario autenticado solo sobre su propia fila (`id = auth.uid()`).
+- [x] `pnpm lint` y `pnpm build` pasan sin errores. — Evidencia: reportado en contexto (ejecutados tras el último cambio) y no se realizaron cambios de código en esta verificación; `pnpm lint`/`pnpm exec tsc --noEmit`/`pnpm build` ya habían pasado.
+- [x] Enviar el formulario de `/login` con credenciales válidas contra Supabase crea la sesión y navega a `/`. — Evidencia: Playwright (Chrome headless) login con `staff@opendaycare.local` / `Staff1234!` redirigió a `http://localhost:3000/`; captura `.playwright-mcp/spec-07/06-login-valid-redirects-home.png`.
+- [x] Enviar credenciales incorrectas muestra "Email o contraseña incorrectos." y permanece en `/login`. — Evidencia: Playwright submit con contraseña inválida mostró el mensaje y quedó en `/login`; captura `.playwright-mcp/spec-07/04-login-invalid-credentials.png`.
+- [x] El formulario sigue validando email inválido y contraseña vacía inline antes de llamar a Supabase. — Evidencia: Playwright mostró "Ingresá un email válido." y "Ingresá tu contraseña." sin navegar; captura `.playwright-mcp/spec-07/05-login-inline-validation.png`. Código: `app/components/login-form.tsx:57-64`.
+- [x] El formulario envía únicamente los campos `email` y `password` al Server Action. — Evidencia: inputs con `name="email"` y `name="password"` en `app/components/login-form.tsx:77-111`; action lee solo esos campos en `app/auth/actions.ts:18-19`.
+- [x] Sin sesión, acceder a `/`, `/children`, `/announcements`, `/my-account` o cualquier otra ruta no pública redirige a `/login`. — Evidencia: Playwright/curl sin sesión: `/` -> `/login` (307), `/children` -> `/login`, `/announcements` -> `/login`, `/my-account` -> `/login`; capturas `.playwright-mcp/spec-07/01-root-unauth-redirects-login.png`, `.playwright-mcp/spec-07/12-protected-route-redirect.png`.
+- [x] Sin sesión, `/login`, `/activate-account`, `/forgot-password` y rutas `/auth/*` son accesibles sin redirección. — Evidencia: Playwright/curl: `/login` 200, `/activate-account` 200, `/forgot-password` 200, `/auth/test` respondió 404 sin redirigir a `/login`; capturas `.playwright-mcp/spec-07/02-activate-account-public.png`, `.playwright-mcp/spec-07/03-forgot-password-public.png`, `.playwright-mcp/spec-07/13-auth-path-no-login-redirect.png`.
+- [x] Con sesión iniciada, acceder a `/login` redirige a `/`. — Evidencia: Playwright autenticado navegó a `/login` y terminó en `/`; captura `.playwright-mcp/spec-07/09-authenticated-login-redirects-home.png`.
+- [x] La sesión persiste al recargar la página (cookies refrescados por `updateSession`). — Evidencia: Playwright recargó `/` tras login y permaneció en `/`; captura `.playwright-mcp/spec-07/08-reload-keeps-session.png`. Proxy refresca sesión con `getUser()` en `utils/supabase/middleware.ts:64-95`.
+- [x] El botón "Cerrar sesión" del sidebar llama a `signOut`, limpia la sesión y redirige a `/login`. — Evidencia: Playwright clic en `aside button[title="Cerrar sesión"]` redirigió a `/login`; captura `.playwright-mcp/spec-07/10-logout-redirects-login.png`. Código: `app/components/sidebar.tsx:129-142` + `app/auth/actions.ts:39-43`.
+- [x] Después de cerrar sesión, intentar entrar a `/` redirige a `/login`. — Evidencia: Playwright post-logout navegó a `/` y redirigió a `/login`; captura `.playwright-mcp/spec-07/11-after-logout-root-redirects-login.png`.
+- [x] El diseño visual de `/login` y del sidebar no cambia respecto a SPEC 01/SPEC 03. — Evidencia: no hubo cambios de UI en esta verificación; capturas actuales muestran el mismo layout/estilo (`.playwright-mcp/spec-07/06-login-valid-redirects-home.png`, `.playwright-mcp/spec-07/01-root-unauth-redirects-login.png`).
+- [x] No se agrega `middleware.ts`; `proxy.ts` sigue siendo el único archivo de proxy y delega en `updateSession`. — Evidencia: `ls middleware.ts` => no existe; `proxy.ts:1-19` delega en `updateSession`.
+- [x] No se usa `getSession()` para decidir redirecciones; se usa `getUser()`. — Evidencia: `grep getSession` sin coincidencias en middleware/actions/profile/login/sidebar; `utils/supabase/middleware.ts:64-66` usa `supabase.auth.getUser()`.
+- [x] No se implementan signUp, recuperación real, roles de negocio, RLS distinto al `select` del propio perfil ni persistencia de datos de dominio. — Evidencia: actions solo `signInWithPassword`/`signOut` (`app/auth/actions.ts`); `/forgot-password` sigue placeholder (`app/forgot-password/page.tsx`); migración solo agrega policy select propia (`supabase/migrations/20261218001000_add_users_select_own_policy.sql`).
+- [x] El código nuevo usa nombres en inglés, claros y descriptivos, con copy visible en español. — Evidencia: símbolos como `loginAction`, `logoutAction`, `getCurrentProfile`, `AppShell`; copy UI en español ("Iniciar sesión", "Email o contraseña incorrectos.", "Cerrar sesión").
+- [x] El sidebar usa `full_name` y `role` de `public.users` del usuario autenticado, con fallback temporal a los datos mock si no hay perfil. — Evidencia: `app/lib/current-profile.ts:19-32` lee `full_name, role`; `app/components/sidebar.tsx:57-62` usa perfil real con fallback a `feedData.currentUser`; Playwright mostró "Staff de prueba" y "Staff" (`.playwright-mcp/spec-07/07-home-sidebar-real-profile.png`).
+- [x] `public.users` permite `select` al usuario autenticado solo sobre su propia fila (`id = auth.uid()`). — Evidencia: migración `supabase/migrations/20261218001000_add_users_select_own_policy.sql`; consulta a `pg_policies` en proyecto Supabase (`izwfnbkcauvxuyghjcqt`) devolvió policy `Users can select own profile`, `cmd=SELECT`, `qual=(id = auth.uid())`, `roles={authenticated}`.
 
 ## Decisiones
 
