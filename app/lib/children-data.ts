@@ -250,7 +250,7 @@ const SPANISH_MONTHS_SHORT = [
   "dic",
 ] as const;
 
-const AVATAR_COLORS = [
+export const AVATAR_COLORS = [
   "bg-[#A9D9E8] text-[#1F7A93]",
   "bg-[#F4B8CC] text-[#C44A7A]",
   "bg-[#B9DEC4] text-[#3E8B62]",
