@@ -33,13 +33,15 @@ La investigación con Context7 (`/supabase/ssr`, `/websites/supabase_guides`) y 
 - Preservar el patrón de cookies del helper `updateSession`: `setAll` actualiza `request.cookies` y reconstruye `supabaseResponse`, y se retorna ese objeto sin recrearlo (evita desincronización de sesión).
 - Mantener `proxy.ts` como único punto de entrada (ya llama a `updateSession`) y su `matcher` actual de exclusión de estáticos.
 - Reutilizar las variables de entorno existentes `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- Cargar `full_name` y `role` desde `public.users` en el servidor (mediante `getCurrentProfile()`) y mostrarlos en el sidebar autenticado, reemplazando los datos mock para nombre/rol.
+- Agregar una política RLS de solo lectura sobre `public.users` para que el usuario autenticado pueda consultar su propio perfil (`id = auth.uid()`).
 - Copy visible en español; nombres de archivos, componentes, funciones, variables y tipos en inglés.
 
 **Fuera de alcance (para futuros specs):**
 
 - Registro de usuarios (`signUp`), activación de cuenta real ni validación de invitaciones por token/query params. `/activate-account` sigue con datos mock y navegación simulada (SPEC 03).
 - Recuperación de contraseña real (`/forgot-password` sigue siendo placeholder).
-- Roles, permisos, RLS nuevo, cambios de esquema o migraciones de base de datos.
+- Roles/permisos de negocio, RLS nuevo distinto de la lectura del propio perfil, cambios de esquema o migraciones de base de datos de dominio.
 - Lectura/ escritura de datos de dominio (feed, niños) desde Supabase; esos módulos siguen en memoria.
 - MFA, OAuth, magic links, selector de rol o cualquier proveedor de identidad distinto de email/contraseña.
 - "Remember me", bloqueo por intentos fallidos, rate limiting o mensajes de error personalizados por código de Supabase más allá del mensaje genérico.
@@ -87,6 +89,7 @@ Convenciones:
 3. **Protección de rutas.** Modificar `utils/supabase/middleware.ts`: capturar `const { data: { user } } = await supabase.auth.getUser()`; definir `publicPaths = ["/login", "/activate-account", "/forgot-password"]` y `isPublic = publicPaths.includes(pathname) || pathname.startsWith("/auth")`; si `!user && !isPublic`, redirigir a `/login`; si `user && pathname === "/login"`, redirigir a `/`. Mantener intacto el retorno de `supabaseResponse`. Verificación: sin sesión, `/`, `/children`, `/my-account` redirigen a `/login`; con sesión, `/login` redirige a `/`.
 4. **Logout real en el sidebar.** Reemplazar el `<Link href="/login">` de `app/components/sidebar.tsx` por un `<form action={logoutAction}>` con el mismo botón (`LogoutIcon`, `title`, `aria-label`, clases). Llamar `onNavigate?.()` solo si aplica al cerrar sesión. Verificación: al hacer clic se cierra la sesión en Supabase, se limpian los cookies y se navega a `/login`.
 5. **Verificación final.** Ejecutar `pnpm lint` y `pnpm build`. Probar con Playwright MCP (capturas en `.playwright-mcp/`): (a) usuario sin sesión entra a `/` y es redirigido a `/login`; (b) login con credenciales inválidas muestra error y permanece en `/login`; (c) login con credenciales válidas del usuario sembrado navega a `/` y muestra el feed; (d) recarga `/` y mantiene la sesión; (e) cerrar sesión desde el sidebar redirige a `/login` y al volver a `/` redirige de nuevo al login; (f) `/activate-account` y `/forgot-password` siguen accesibles sin sesión.
+6. **Perfil real en el sidebar.** Crear `app/lib/current-profile.ts` con `getCurrentProfile()` (`getUser()` + `select("full_name, role").eq("id", user.id).single()` en `public.users`), crear `app/components/app-shell.tsx` como wrapper server que inyecta el perfil en `MobileShell` dentro de `<Suspense>` (requerido por Cache Components/Next 16 para prerenderizar el shell), centralizar inicial y etiquetas en `app/lib/profile-display.ts`, actualizar `Sidebar` y `MobileShell` para usar `fullName`/`role` reales, y reemplazar los usos de `MobileShell` por `AppShell` en las rutas protegidas. Agregar la política RLS `Users can select own profile` en `public.users`. Verificación: `pnpm lint`, `pnpm exec tsc --noEmit` y `pnpm build` pasan; con sesión iniciada el sidebar muestra `Staff de prueba` y `Staff`.
 
 ## Criterios de aceptación
 
@@ -104,8 +107,10 @@ Convenciones:
 - [ ] El diseño visual de `/login` y del sidebar no cambia respecto a SPEC 01/SPEC 03.
 - [ ] No se agrega `middleware.ts`; `proxy.ts` sigue siendo el único archivo de proxy y delega en `updateSession`.
 - [ ] No se usa `getSession()` para decidir redirecciones; se usa `getUser()`.
-- [ ] No se implementan signUp, recuperación real, roles, RLS ni persistencia de datos de dominio.
+- [ ] No se implementan signUp, recuperación real, roles de negocio, RLS distinto al `select` del propio perfil ni persistencia de datos de dominio.
 - [ ] El código nuevo usa nombres en inglés, claros y descriptivos, con copy visible en español.
+- [ ] El sidebar usa `full_name` y `role` de `public.users` del usuario autenticado, con fallback temporal a los datos mock si no hay perfil.
+- [ ] `public.users` permite `select` al usuario autenticado solo sobre su propia fila (`id = auth.uid()`).
 
 ## Decisiones
 
@@ -117,7 +122,10 @@ Convenciones:
 - **Sí:** mensaje de error genérico en español para credenciales inválidas; no exponer details de Supabase.
 - **Sí:** mantener la validación client-side actual como primera capa y repetirla en el Server Action como segunda capa.
 - **Sí:** conservar `useState` para los campos controlados y agregar `useActionState` solo para el estado/error de la acción (sin migrar a un formulario no controlado).
-- **No:** `signUp`, activación real, recuperación de contraseña real, roles/permisos, RLS nuevo ni migraciones de base de datos (decisión del usuario: únicamente login, logout y protección de rutas).
+- **Sí:** mostrar `full_name` y `role` reales desde `public.users` en el sidebar, con un wrapper server (`AppShell`) que inyecta el perfil en los componentes cliente (decisión del usuario: agregarlo al plan e implementarlo).
+- **Sí:** política RLS de solo `select` en `public.users` para `id = auth.uid()`, necesaria para leer el perfil del usuario autenticado.
+- **Nota:** se aplicó un fix de datos en `auth.users` para convertir tokens `NULL` a `''` en el usuario sembrado; sin eso, GoTrue devolvía 500 en `/token` y el login real no podía verificarse.
+- **No:** `signUp`, activación real, recuperación de contraseña real, roles/permisos de negocio, RLS distinto al `select` del propio perfil ni migraciones de base de datos de dominio (decisión del usuario: únicamente login, logout y protección de rutas).
 - **No:** `createBrowserClient` para login/logout; se usa el cliente de servidor para escribir cookies de forma segura.
 - **No:** `getSession()` para autorización; solo `getUser()` verifica el token contra el servidor de auth.
 - **No:** `middleware.ts`; Next.js 16 ignora ese nombre y usa `proxy.ts`.
@@ -133,11 +141,12 @@ Convenciones:
 | El usuario sembrado en Supabase no coincida con el email de prueba                    | Usar las credenciales de la migración `20261217181000_seed_daycare_and_staff_user.sql`; si no están disponibles, verificar con el usuario antes de probar login real.                                  |
 | Bucle de redirecciones entre `/` y `/login`                                           | Reglas excluyentes: sin usuario y ruta no pública -> `/login`; con usuario y ruta `/login` -> `/`; el proxy se ejecuta en ambas pero las condiciones no se solapan.                                    |
 | `useActionState` cambie el tipado del submit actual                                   | Mantener `LoginFormValues` y solo pasar `action={formAction}`; el `onSubmit` mock se elimina por completo.                                                                                             |
+| Cache Components detecte `cookies()` del perfil fuera de `<Suspense>`                | `AppShell` deja el shell estático con `<Suspense fallback={<MobileShell>{null}</MobileShell>}>` y mueve `getCurrentProfile()` al hijo asíncrono `AuthenticatedAppShell`.                            |
 
 ## Qué **no** entra en este spec
 
 - Registro, activación de cuenta real, invitaciones por token ni recuperación de contraseña real.
-- Roles, permisos, RLS, esquema o migraciones de base de datos.
+- Roles/permisos de negocio, RLS distinto al `select` del propio perfil, esquema o migraciones de base de datos de dominio.
 - Persistencia de feed/niños u otros datos de dominio en Supabase.
 - OAuth, MFA, magic links, proveedores externos o selector de rol.
 - Rate limiting, bloqueo por intentos fallidos ni mensajes de error por código específico.
