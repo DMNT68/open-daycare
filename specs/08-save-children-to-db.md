@@ -1,6 +1,6 @@
 # SPEC 08 — Guardar niños en base de datos
 
-> **Estado:** Aprobada
+> **Estado:** Implementada
 > **Depende de:** SPEC 02, SPEC 04
 > **Fecha:** 2026-12-18
 > **Objetivo:** Persistir el alta de niños en Supabase y cargar salas/niños desde la base de datos en el directorio y perfil de niños.
