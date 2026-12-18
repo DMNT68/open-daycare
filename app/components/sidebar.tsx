@@ -5,6 +5,11 @@ import { usePathname } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
 import { feedData } from "@/app/lib/feed-data";
 import { logoutAction } from "@/app/auth/actions";
+import type { CurrentProfile } from "@/app/lib/current-profile";
+import {
+  getProfileInitial,
+  profileRoleLabels,
+} from "@/app/lib/profile-display";
 import {
   BellIcon,
   ChildrenIcon,
@@ -39,11 +44,21 @@ function isActivePath(pathname: string, href: string) {
 type SidebarProps = {
   onNavigate?: () => void;
   onCreatePostClick?: () => void;
+  currentUser?: CurrentProfile | null;
 };
 
-export function Sidebar({ onNavigate, onCreatePostClick }: SidebarProps) {
+export function Sidebar({
+  onNavigate,
+  onCreatePostClick,
+  currentUser,
+}: SidebarProps) {
   const pathname = usePathname();
-  const { currentUser, roomName } = feedData;
+  const { currentUser: fallbackUser, roomName } = feedData;
+  const displayName = currentUser?.fullName ?? fallbackUser.name;
+  const displayRole = currentUser
+    ? profileRoleLabels[currentUser.role]
+    : fallbackUser.role;
+  const displayInitial = getProfileInitial(displayName);
 
   return (
     <div className="flex h-full w-full flex-col border-r border-[#ECE0D0] bg-[#FFFDF9] px-4 py-6">
@@ -103,13 +118,13 @@ export function Sidebar({ onNavigate, onCreatePostClick }: SidebarProps) {
       <div className="mt-2.5 border-t border-[#ECE0D0] pt-3.5">
         <div className="flex items-center gap-2.5 px-2 py-1.5">
           <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-[#F2937A] font-display text-base font-semibold text-white">
-            {currentUser.initial}
+            {displayInitial}
           </span>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-extrabold text-[#3F362E]">
-              {currentUser.name}
+              {displayName}
             </div>
-            <div className="text-xs text-[#A89A8B]">{currentUser.role}</div>
+            <div className="text-xs text-[#A89A8B]">{displayRole}</div>
           </div>
           <form
             action={logoutAction}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ChildProfileContent } from "@/app/components/child-profile-content";
-import { MobileShell } from "@/app/components/mobile-shell";
+import { AppShell } from "@/app/components/app-shell";
 import { children, getChildById } from "@/app/lib/children-data";
 
 type ChildProfilePageProps = PageProps<"/children/[id]">;
@@ -44,11 +44,11 @@ function ChildProfileFallback() {
 
 export default function ChildProfilePage({ params }: ChildProfilePageProps) {
   return (
-    <MobileShell>
+    <AppShell>
       <Suspense fallback={<ChildProfileFallback />}>
         <ChildProfileRoute params={params} />
       </Suspense>
-    </MobileShell>
+    </AppShell>
   );
 }
 

@@ -9,12 +9,18 @@ import { addFeedPost, feedData } from "@/app/lib/feed-data";
 import type { FeedPost } from "@/app/lib/feed-data";
 import { CloseIcon, MenuIcon, SunLogoIcon } from "./icons";
 import { Sidebar } from "./sidebar";
+import type { CurrentProfile } from "@/app/lib/current-profile";
+import {
+  getProfileInitial,
+  profileRoleLabels,
+} from "@/app/lib/profile-display";
 
 type MobileShellProps = {
   children: React.ReactNode;
+  currentUser?: CurrentProfile | null;
 };
 
-export function MobileShell({ children }: MobileShellProps) {
+export function MobileShell({ children, currentUser }: MobileShellProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCreatePostDialogOpen, setIsCreatePostDialogOpen] = useState(false);
   const router = useRouter();
@@ -68,10 +74,21 @@ export function MobileShell({ children }: MobileShellProps) {
     };
   }, [isMenuOpen]);
 
+  const dialogCurrentUser = currentUser
+    ? {
+        name: currentUser.fullName,
+        role: profileRoleLabels[currentUser.role],
+        initial: getProfileInitial(currentUser.fullName),
+      }
+    : feedData.currentUser;
+
   return (
     <div className="min-h-screen bg-[#F6ECDF] md:flex">
       <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 md:block">
-        <Sidebar onCreatePostClick={handleOpenCreatePostDialog} />
+        <Sidebar
+          onCreatePostClick={handleOpenCreatePostDialog}
+          currentUser={currentUser}
+        />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col md:h-screen">
@@ -122,6 +139,7 @@ export function MobileShell({ children }: MobileShellProps) {
             <Sidebar
               onNavigate={closeMenu}
               onCreatePostClick={handleOpenCreatePostDialog}
+              currentUser={currentUser}
             />
             <button
               type="button"
@@ -141,7 +159,7 @@ export function MobileShell({ children }: MobileShellProps) {
         onCreatePost={handleCreatePost}
         childrenList={availableChildren}
         existingPosts={feedData.posts}
-        currentUser={feedData.currentUser}
+        currentUser={dialogCurrentUser}
       />
     </div>
   );

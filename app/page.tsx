@@ -1,11 +1,11 @@
 import { FeedPageContent } from "@/app/components/feed-page-content";
-import { MobileShell } from "@/app/components/mobile-shell";
+import { AppShell } from "@/app/components/app-shell";
 import { feedData } from "@/app/lib/feed-data";
 
 export default function Home() {
   return (
-    <MobileShell>
+    <AppShell>
       <FeedPageContent feedData={feedData} />
-    </MobileShell>
+    </AppShell>
   );
 }
