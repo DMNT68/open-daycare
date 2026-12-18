@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MobileShell } from "./mobile-shell";
+import { AppShell } from "./app-shell";
 
 type PlaceholderPageProps = {
   title: string;
@@ -8,7 +8,7 @@ type PlaceholderPageProps = {
 
 export function PlaceholderPage({ title, description }: PlaceholderPageProps) {
   return (
-    <MobileShell>
+    <AppShell>
       <div className="mb-6">
         <div className="mb-1 text-[12.5px] font-extrabold tracking-[0.8px] text-[#D9583C]">
           OPEN DAYCARE
@@ -33,6 +33,6 @@ export function PlaceholderPage({ title, description }: PlaceholderPageProps) {
           Volver al feed
         </Link>
       </div>
-    </MobileShell>
+    </AppShell>
   );
 }
