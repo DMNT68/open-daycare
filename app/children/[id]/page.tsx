@@ -2,58 +2,57 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ChildProfileContent } from "@/app/components/child-profile-content";
 import { AppShell } from "@/app/components/app-shell";
-import { children, getChildById } from "@/app/lib/children-data";
+import { getChildById } from "@/app/lib/children-db";
 
 type ChildProfilePageProps = PageProps<"/children/[id]">;
 type ChildProfileParams = ChildProfilePageProps["params"];
 
-export function generateStaticParams() {
-  return children.map((child) => ({ id: child.id }));
-}
+export const instant = false;
 
 export async function generateMetadata({
-  params,
+	params,
 }: ChildProfilePageProps): Promise<Metadata> {
-  const { id } = await params;
-  const child = getChildById(id);
+	const { id } = await params;
+	const child = await getChildById(id);
 
-  if (!child) {
-    return { title: "Niño no encontrado · Open Daycare" };
-  }
+	if (!child) {
+		return { title: "Niño no encontrado · Open Daycare" };
+	}
 
-  return {
-    title: `${child.firstName} ${child.lastName} · Open Daycare`,
-  };
+	return {
+		title: `${child.firstName} ${child.lastName} · Open Daycare`,
+	};
 }
 
 function ChildProfileFallback() {
-  return (
-    <div aria-busy="true" className="animate-pulse space-y-5">
-      <div className="h-5 w-32 rounded-full bg-[#E4D6C4]" />
-      <div className="flex items-center gap-[18px]">
-        <div className="size-[84px] shrink-0 rounded-full bg-[#E4D6C4]" />
-        <div className="flex-1 space-y-2">
-          <div className="h-7 w-52 max-w-full rounded-lg bg-[#E4D6C4]" />
-          <div className="h-4 w-28 rounded bg-[#E4D6C4]" />
-        </div>
-      </div>
-      <div className="h-24 rounded-2xl bg-[#F7E3DC]" />
-    </div>
-  );
+	return (
+		<div aria-busy="true" className="animate-pulse space-y-5">
+			<div className="h-5 w-32 rounded-full bg-[#E4D6C4]" />
+			<div className="flex items-center gap-[18px]">
+				<div className="size-[84px] shrink-0 rounded-full bg-[#E4D6C4]" />
+				<div className="flex-1 space-y-2">
+					<div className="h-7 w-52 max-w-full rounded-lg bg-[#E4D6C4]" />
+					<div className="h-4 w-28 rounded bg-[#E4D6C4]" />
+				</div>
+			</div>
+			<div className="h-24 rounded-2xl bg-[#F7E3DC]" />
+		</div>
+	);
 }
 
 export default function ChildProfilePage({ params }: ChildProfilePageProps) {
-  return (
-    <AppShell>
-      <Suspense fallback={<ChildProfileFallback />}>
-        <ChildProfileRoute params={params} />
-      </Suspense>
-    </AppShell>
-  );
+	return (
+		<AppShell>
+			<Suspense fallback={<ChildProfileFallback />}>
+				<ChildProfileRoute params={params} />
+			</Suspense>
+		</AppShell>
+	);
 }
 
 async function ChildProfileRoute({ params }: { params: ChildProfileParams }) {
-  const { id } = await params;
+	const { id } = await params;
+	const child = await getChildById(id);
 
-  return <ChildProfileContent childId={id} />;
+	return <ChildProfileContent child={child} />;
 }
