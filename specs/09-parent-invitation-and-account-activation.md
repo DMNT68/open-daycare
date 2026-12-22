@@ -1,6 +1,6 @@
 # SPEC 09 — Invitación a padres por correo y activación de cuenta
 
-> **Estado:** Draft
+> **Estado:** Aprobada
 > **Depende de:** SPEC 02, SPEC 03, SPEC 05, SPEC 07, SPEC 08
 > **Fecha:** 2026-12-22
 > **Objetivo:** Vincular padres a niños desde el perfil mediante una invitación con código enviada por Resend y concretar el vínculo al registrarse el padre en `/activate-account`.
@@ -85,35 +85,35 @@ RLS:
 
 ```ts
 // app/lib/children-data.ts (existente)
-export type ParentRelationship = "Mamá" | "Papá" | "Tutor/a";
+export type ParentRelationship = 'Mamá' | 'Papá' | 'Tutor/a';
 export type LinkedParent = {
-  id: string; // "user:<uuid>" | "invitation:<uuid>"
-  name: string;
-  initial: string;
-  avatarColor: string;
-  relationship: ParentRelationship;
-  status: "active" | "pending";
-  email?: string;
+	id: string; // "user:<uuid>" | "invitation:<uuid>"
+	name: string;
+	initial: string;
+	avatarColor: string;
+	relationship: ParentRelationship;
+	status: 'active' | 'pending';
+	email?: string;
 };
 
 // app/children/invitation-actions.ts
 export type PrepareInvitationCodeState = { code?: string; error?: string };
 export type SendParentInvitationState = {
-  error?: string;
-  fieldErrors?: { name?: string; email?: string; relationship?: string };
-  success?: boolean;
-  code?: string;
+	error?: string;
+	fieldErrors?: { name?: string; email?: string; relationship?: string };
+	success?: boolean;
+	code?: string;
 };
 
 // app/auth/actions.ts
 export type ActivateAccountActionState = {
-  error?: string;
-  fieldErrors?: {
-    invitationCode?: string;
-    email?: string;
-    password?: string;
-    acceptedPhotoConsent?: string;
-  };
+	error?: string;
+	fieldErrors?: {
+		invitationCode?: string;
+		email?: string;
+		password?: string;
+		acceptedPhotoConsent?: string;
+	};
 };
 ```
 
@@ -169,15 +169,15 @@ Convenciones:
 
 ## Riesgos
 
-| Riesgo | Mitigación |
-| --- | --- |
-| Resend falla después de insertar la invitación | Eliminar la fila recién creada en el `catch` del action y devolver error inline; la UI no cierra el diálogo. |
-| Colisión del código de 5 caracteres | Alfabeto de 32 símbolos, `unique(code)`, reintento en `prepareInvitationCodeAction` y manejo de `23505` en el insert. |
-| `signUp` exitoso pero `accept_invitation` falla | Validar todo antes del `signUp`; si el email ya existe, `signInWithPassword` y reintentar `accept_invitation` mientras la invitación siga `pending`. |
-| Supabase Auth tiene "Confirm email" activado | Verificar la config manual en el paso 4; sin ella `signUp` no devuelve sesión y GoTrue envía un segundo correo. |
-| Cliente manipula `raw_user_meta_data` para escalar rol | El trigger ignora `role`/`daycare_id` del cliente y exige `invitation_id` vigente con email coincidente; deriva todos los valores desde la invitación. |
-| Cache Components detecta `cookies()`/`searchParams` en `/activate-account` o `/children/[id]` | Envolver lecturas async en `<Suspense>` y usar `export const instant = false` donde ya aplica, siguiendo el patrón de SPEC 07/08. |
-| Exposición de códigos por RLS permisivo | `invitations` solo legible por staff/admin; padres y anon validan únicamente mediante `validate_invitation`. |
+| Riesgo                                                                                        | Mitigación                                                                                                                                             |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Resend falla después de insertar la invitación                                                | Eliminar la fila recién creada en el `catch` del action y devolver error inline; la UI no cierra el diálogo.                                           |
+| Colisión del código de 5 caracteres                                                           | Alfabeto de 32 símbolos, `unique(code)`, reintento en `prepareInvitationCodeAction` y manejo de `23505` en el insert.                                  |
+| `signUp` exitoso pero `accept_invitation` falla                                               | Validar todo antes del `signUp`; si el email ya existe, `signInWithPassword` y reintentar `accept_invitation` mientras la invitación siga `pending`.   |
+| Supabase Auth tiene "Confirm email" activado                                                  | Verificar la config manual en el paso 4; sin ella `signUp` no devuelve sesión y GoTrue envía un segundo correo.                                        |
+| Cliente manipula `raw_user_meta_data` para escalar rol                                        | El trigger ignora `role`/`daycare_id` del cliente y exige `invitation_id` vigente con email coincidente; deriva todos los valores desde la invitación. |
+| Cache Components detecta `cookies()`/`searchParams` en `/activate-account` o `/children/[id]` | Envolver lecturas async en `<Suspense>` y usar `export const instant = false` donde ya aplica, siguiendo el patrón de SPEC 07/08.                      |
+| Exposición de códigos por RLS permisivo                                                       | `invitations` solo legible por staff/admin; padres y anon validan únicamente mediante `validate_invitation`.                                           |
 
 ## Qué **no** entra en este spec
 
