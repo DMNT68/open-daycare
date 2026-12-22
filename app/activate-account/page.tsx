@@ -1,7 +1,25 @@
+import { Suspense } from "react";
 import { ActivateAccountForm } from "@/app/components/activate-account-form";
 import { SunLogoIcon } from "@/app/components/icons";
+import { getInvitationPreview } from "@/app/lib/invitations-db";
 
-export default function ActivateAccountPage() {
+export const instant = false;
+
+type ActivateAccountPageProps = PageProps<"/activate-account">;
+type ActivateAccountSearchParams = ActivateAccountPageProps["searchParams"];
+
+function ActivateAccountFallback() {
+  return (
+    <div aria-busy="true" className="animate-pulse space-y-5">
+      <div className="h-24 rounded-[16px] bg-[#EDE2D4]" />
+      <div className="h-12 rounded-[14px] bg-[#EDE2D4]" />
+      <div className="h-12 rounded-[14px] bg-[#EDE2D4]" />
+      <div className="h-12 rounded-[14px] bg-[#EDE2D4]" />
+    </div>
+  );
+}
+
+export default function ActivateAccountPage({ searchParams }: ActivateAccountPageProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#FBF4EC] px-6 py-10">
       <div className="w-full max-w-[440px]">
@@ -17,8 +35,47 @@ export default function ActivateAccountPage() {
           activar la cuenta.
         </p>
 
-        <ActivateAccountForm />
+        <Suspense fallback={<ActivateAccountFallback />}>
+          <ActivateAccountRoute searchParams={searchParams} />
+        </Suspense>
       </div>
     </div>
+  );
+}
+
+async function ActivateAccountRoute({
+  searchParams,
+}: {
+  searchParams: ActivateAccountSearchParams;
+}) {
+  const params = await searchParams;
+  const code = typeof params.code === "string" ? params.code.trim() : "";
+  const email = typeof params.email === "string" ? params.email.trim() : "";
+
+  let preview = null;
+  let previewError: string | undefined;
+
+  if (code || email) {
+    try {
+      preview = await getInvitationPreview(code, email);
+    } catch (error) {
+      console.error("Failed to load invitation preview", error);
+      previewError = "No pudimos validar la invitación. Intentá de nuevo.";
+    }
+
+    if (!preview && !previewError) {
+      previewError = "Esta invitación no es válida o venció";
+    }
+  } else {
+    previewError = "Esta invitación no es válida o venció";
+  }
+
+  return (
+    <ActivateAccountForm
+      code={code}
+      email={email}
+      preview={preview}
+      previewError={previewError}
+    />
   );
 }

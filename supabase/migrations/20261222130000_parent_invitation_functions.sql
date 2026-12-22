@@ -67,6 +67,8 @@ create trigger on_auth_user_created_create_parent_profile
   for each row
   execute function public.handle_new_parent_user();
 
+revoke all on function public.handle_new_parent_user() from public, anon, authenticated;
+
 create or replace function public.validate_invitation(p_code text, p_email text)
 returns table (
   invitation_id uuid,
@@ -155,4 +157,5 @@ begin
 end;
 $$;
 
+revoke all on function public.accept_invitation(uuid) from public, anon;
 grant execute on function public.accept_invitation(uuid) to authenticated;
