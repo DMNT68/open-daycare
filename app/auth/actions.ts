@@ -111,6 +111,8 @@ export async function activateAccountAction(
     options: { data: { invitation_id: invitationId } },
   });
 
+  let hasSession = Boolean(signUpResult.data.session);
+
   if (signUpResult.error) {
     const message = signUpResult.error.message.toLowerCase();
     const alreadyRegistered =
@@ -127,6 +129,15 @@ export async function activateAccountAction(
     if (signInResult.error) {
       return { error: "Email o contraseña incorrectos." };
     }
+
+    hasSession = Boolean(signInResult.data.session);
+  }
+
+  if (!hasSession) {
+    return {
+      error:
+        "No pudimos activar tu cuenta automáticamente. Revisá el correo de confirmación o intentá de nuevo.",
+    };
   }
 
   const { error: acceptError } = await supabase.rpc("accept_invitation", {

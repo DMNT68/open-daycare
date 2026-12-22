@@ -61,8 +61,6 @@ as $$
   );
 $$;
 
-revoke all on function public.is_staff_or_admin() from public, anon, authenticated;
-revoke all on function public.is_staff_or_admin_of_daycare(uuid) from public, anon, authenticated;
 
 create policy "Staff and admins can select invitations"
   on public.invitations
