@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import type { FormEvent, MouseEvent, SyntheticEvent } from "react";
 import {
   PARENT_RELATIONSHIPS,
   isValidEmail,
-  type LinkParentInput,
   type ParentRelationship,
 } from "@/app/lib/children-data";
+import {
+  sendParentInvitationAction,
+  type SendParentInvitationState,
+} from "@/app/children/invitation-actions";
 
 type LinkParentFormValues = {
   name: string;
@@ -24,8 +27,12 @@ type LinkParentFormErrors = {
 type LinkParentDialogProps = {
   open: boolean;
   onClose: () => void;
-  onLinkParent: (input: LinkParentInput) => void;
+  onSuccess: () => void;
+  childId: string;
   childName: string;
+  code: string | null;
+  isCodeLoading: boolean;
+  codeError?: string;
 };
 
 const INITIAL_FORM_VALUES: LinkParentFormValues = {
@@ -34,9 +41,9 @@ const INITIAL_FORM_VALUES: LinkParentFormValues = {
   relationship: "Mamá",
 };
 
-function validateLinkParentForm(
-  values: LinkParentFormValues,
-): LinkParentFormErrors {
+const INITIAL_STATE: SendParentInvitationState = {};
+
+function validateLinkParentForm(values: LinkParentFormValues): LinkParentFormErrors {
   const errors: LinkParentFormErrors = {};
   const trimmedName = values.name.trim();
   const trimmedEmail = values.email.trim();
@@ -61,12 +68,18 @@ function validateLinkParentForm(
 export function LinkParentDialog({
   open,
   onClose,
-  onLinkParent,
+  onSuccess,
+  childId,
   childName,
+  code,
+  isCodeLoading,
+  codeError,
 }: LinkParentDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<LinkParentFormValues>(INITIAL_FORM_VALUES);
-  const [errors, setErrors] = useState<LinkParentFormErrors>({});
+  const [clientErrors, setClientErrors] = useState<LinkParentFormErrors>({});
+  const [state, formAction, isPending] = useActionState(sendParentInvitationAction, INITIAL_STATE);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -83,12 +96,24 @@ export function LinkParentDialog({
     }
   }, [open]);
 
+  useEffect(() => {
+    if (!open || !state.success) {
+      return;
+    }
+
+    onSuccess();
+  }, [open, state.success, onSuccess]);
+
   function resetForm() {
+    formRef.current?.reset();
     setValues(INITIAL_FORM_VALUES);
-    setErrors({});
+    setClientErrors({});
   }
 
   function handleClose() {
+    if (isPending) {
+      return;
+    }
     resetForm();
     onClose();
   }
@@ -105,21 +130,23 @@ export function LinkParentDialog({
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
     const nextErrors = validateLinkParentForm(values);
-    setErrors(nextErrors);
+    setClientErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
-      return;
+      event.preventDefault();
     }
-
-    onLinkParent({
-      name: values.name.trim(),
-      email: values.email.trim(),
-      relationship: values.relationship,
-    });
-    resetForm();
   }
+
+  const fieldErrors = {
+    name: clientErrors.name ?? state.fieldErrors?.name,
+    email: clientErrors.email ?? state.fieldErrors?.email,
+    relationship: clientErrors.relationship ?? state.fieldErrors?.relationship,
+  };
+
+  const displayedCode = state.code ?? code;
+  const codeLabel = isCodeLoading ? "Generando…" : displayedCode ?? "-----";
+  const generalError = codeError ?? state.error;
 
   return (
     <dialog
@@ -128,7 +155,11 @@ export function LinkParentDialog({
       onClick={handleDialogClick}
       className="m-auto w-[min(480px,calc(100vw-32px))] max-w-full rounded-3xl border border-[#ECE0D0] bg-[#FBF4EC] p-0 text-[#3F362E] shadow-[0_20px_50px_-24px_rgba(63,54,46,0.35)] backdrop:bg-[#3F362E]/35 backdrop:backdrop-blur-[2px]"
     >
-      <form onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} action={formAction} onSubmit={handleSubmit} noValidate>
+        <input type="hidden" name="childId" value={childId} />
+        <input type="hidden" name="childName" value={childName} />
+        <input type="hidden" name="code" value={displayedCode ?? ""} />
+
         <div className="flex items-center justify-between gap-4 border-b border-[#ECE0D0] px-[26px] py-5">
           <div>
             <h2 className="font-display text-[18px] font-semibold text-[#3F362E]">
@@ -140,7 +171,8 @@ export function LinkParentDialog({
             type="button"
             onClick={handleClose}
             aria-label="Cerrar"
-            className="flex size-[34px] items-center justify-center rounded-[10px] bg-[#F0E6D8] text-[#94887B] transition-colors hover:bg-[#E8DACA] hover:text-[#6E6359]"
+            disabled={isPending}
+            className="flex size-[34px] items-center justify-center rounded-[10px] bg-[#F0E6D8] text-[#94887B] transition-colors hover:bg-[#E8DACA] hover:text-[#6E6359] disabled:opacity-60"
           >
             <svg
               width="18"
@@ -180,12 +212,13 @@ export function LinkParentDialog({
             </p>
           </div>
 
-          <Field
-            label="Nombre del padre/madre"
-            htmlFor="link-parent-name"
-            error={errors.name}
-            required
-          >
+          {generalError ? (
+            <div className="mb-5 rounded-[14px] border border-[#F1C9C3] bg-[#FBEAE8] px-4 py-3 text-[13.5px] font-semibold text-[#C5413A]">
+              {generalError}
+            </div>
+          ) : null}
+
+          <Field label="Nombre del padre/madre" htmlFor="link-parent-name" error={fieldErrors.name} required>
             <input
               id="link-parent-name"
               name="name"
@@ -193,23 +226,19 @@ export function LinkParentDialog({
               value={values.name}
               onChange={(event) => {
                 setValues((current) => ({ ...current, name: event.target.value }));
-                if (errors.name) {
-                  setErrors((current) => ({ ...current, name: undefined }));
+                if (clientErrors.name) {
+                  setClientErrors((current) => ({ ...current, name: undefined }));
                 }
               }}
               placeholder="Ej. Diego Fernández"
-              className={inputClassName(Boolean(errors.name))}
-              aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? "link-parent-name-error" : undefined}
+              className={inputClassName(Boolean(fieldErrors.name))}
+              aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={fieldErrors.name ? "link-parent-name-error" : undefined}
+              disabled={isPending}
             />
           </Field>
 
-          <Field
-            label="Email"
-            htmlFor="link-parent-email"
-            error={errors.email}
-            required
-          >
+          <Field label="Email" htmlFor="link-parent-email" error={fieldErrors.email} required>
             <input
               id="link-parent-email"
               name="email"
@@ -217,14 +246,15 @@ export function LinkParentDialog({
               value={values.email}
               onChange={(event) => {
                 setValues((current) => ({ ...current, email: event.target.value }));
-                if (errors.email) {
-                  setErrors((current) => ({ ...current, email: undefined }));
+                if (clientErrors.email) {
+                  setClientErrors((current) => ({ ...current, email: undefined }));
                 }
               }}
               placeholder="correo@ejemplo.com"
-              className={inputClassName(Boolean(errors.email))}
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? "link-parent-email-error" : undefined}
+              className={inputClassName(Boolean(fieldErrors.email))}
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? "link-parent-email-error" : undefined}
+              disabled={isPending}
             />
           </Field>
 
@@ -233,6 +263,7 @@ export function LinkParentDialog({
               PARENTESCO
               <span className="sr-only"> (obligatorio)</span>
             </p>
+            <input type="hidden" name="relationship" value={values.relationship} />
             <div className="flex gap-[9px]">
               {PARENT_RELATIONSHIPS.map((relationship) => {
                 const isSelected = values.relationship === relationship;
@@ -243,12 +274,13 @@ export function LinkParentDialog({
                     type="button"
                     onClick={() => {
                       setValues((current) => ({ ...current, relationship }));
-                      if (errors.relationship) {
-                        setErrors((current) => ({ ...current, relationship: undefined }));
+                      if (clientErrors.relationship) {
+                        setClientErrors((current) => ({ ...current, relationship: undefined }));
                       }
                     }}
                     aria-pressed={isSelected}
-                    className={`flex-1 rounded-full border-[1.5px] px-3 py-[11px] text-[14px] font-extrabold transition-colors ${
+                    disabled={isPending}
+                    className={`flex-1 rounded-full border-[1.5px] px-3 py-[11px] text-[14px] font-extrabold transition-colors disabled:opacity-60 ${
                       isSelected
                         ? "border-[#9FB8EC] bg-[#CCD8F4] text-[#4E72C8]"
                         : "border-[#ECE0D0] bg-[#FFFDF9] text-[#6E6359] hover:bg-[#F6ECDF]"
@@ -259,12 +291,9 @@ export function LinkParentDialog({
                 );
               })}
             </div>
-            {errors.relationship ? (
-              <p
-                id="link-parent-relationship-error"
-                className="mt-2 text-[13px] font-semibold text-[#C5413A]"
-              >
-                {errors.relationship}
+            {fieldErrors.relationship ? (
+              <p id="link-parent-relationship-error" className="mt-2 text-[13px] font-semibold text-[#C5413A]">
+                {fieldErrors.relationship}
               </p>
             ) : null}
           </div>
@@ -274,14 +303,15 @@ export function LinkParentDialog({
               CÓDIGO DE INVITACIÓN
             </p>
             <p className="font-display text-[34px] font-semibold tracking-[7px] text-[#8A7234]">
-              7K4P9
+              {codeLabel}
             </p>
             <p className="mt-[6px] text-[13px] text-[#A88526]">Vence en 7 días</p>
           </div>
 
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-[9px] rounded-[14px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] px-4 py-[14px] text-[15.5px] font-extrabold text-white shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)] transition-opacity hover:opacity-95"
+            disabled={isPending || isCodeLoading || !displayedCode}
+            className="flex w-full items-center justify-center gap-[9px] rounded-[14px] bg-[linear-gradient(180deg,#F4977E,#EE8164)] px-4 py-[14px] text-[15.5px] font-extrabold text-white shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)] transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <svg
               width="19"
@@ -297,7 +327,7 @@ export function LinkParentDialog({
               <path d="m22 2-7 20-4-9-9-4z" />
               <path d="M22 2 11 13" />
             </svg>
-            Enviar invitación
+            {isPending ? "Enviando..." : "Enviar invitación"}
           </button>
         </div>
       </form>
@@ -314,14 +344,7 @@ type FieldProps = {
   children: React.ReactNode;
 };
 
-function Field({
-  label,
-  htmlFor,
-  error,
-  required = false,
-  className = "mb-[18px]",
-  children,
-}: FieldProps) {
+function Field({ label, htmlFor, error, required = false, className = "mb-[18px]", children }: FieldProps) {
   return (
     <div className={className}>
       <label
@@ -342,7 +365,7 @@ function Field({
 }
 
 function inputClassName(hasError: boolean): string {
-  return `w-full rounded-[14px] border bg-white px-4 py-[13px] text-[15px] text-[#3F362E] outline-none transition-colors placeholder:text-[#B6A99B] focus:border-[#F2A78E] ${
-    hasError ? "border-[#E7A9A2]" : "border-[#EADFD0]"
+  return `w-full rounded-xl border-[1.5px] bg-[#FFFDF9] px-4 py-3 text-[15px] text-[#3F362E] outline-none transition-colors placeholder:text-[#B8AA9C] focus:border-[#F2A68E] ${
+    hasError ? "border-[#E9A7A1] bg-[#FFF8F7]" : "border-[#E7DCCE]"
   }`;
 }
