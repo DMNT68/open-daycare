@@ -1,11 +1,18 @@
 import { createClient } from "@/utils/supabase/server";
 import {
-  AVATAR_COLORS,
   calculateAgeYears,
   formatBirthDateLabel,
   formatJoinedLabel,
   type Child,
+  type LinkedParent,
 } from "@/app/lib/children-data";
+import {
+  getAvatarColorByKey,
+  mapInvitationRowToLinkedParent,
+  mapParentChildRowToLinkedParent,
+  type ParentChildRow,
+  type PendingInvitationRow,
+} from "@/app/lib/invitations-db";
 
 export type RoomOption = {
   id: string;
@@ -25,6 +32,14 @@ export type ChildRow = {
   rooms: { name: string } | { name: string }[] | null;
 };
 
+type ParentChildQueryRow = ParentChildRow & {
+  child_id: string;
+};
+
+type PendingInvitationQueryRow = PendingInvitationRow & {
+  child_id: string;
+};
+
 function parseDateOnly(value: string): Date {
   return new Date(`${value}T00:00:00`);
 }
@@ -39,15 +54,6 @@ function normalizeRoomName(rooms: ChildRow["rooms"]): string {
   }
 
   return rooms.name;
-}
-
-function getAvatarColorByKey(key: string): string {
-  let hash = 0;
-  for (let index = 0; index < key.length; index += 1) {
-    hash = (hash * 31 + key.charCodeAt(index)) >>> 0;
-  }
-
-  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
 }
 
 function humanizeAllergyTag(tag: string): string {
@@ -83,7 +89,7 @@ function buildAllergiesNote(
   return parts.join(" ");
 }
 
-export function mapChildRowToChild(row: ChildRow): Child {
+export function mapChildRowToChild(row: ChildRow, parents: LinkedParent[] = []): Child {
   const trimmedFullName = row.full_name.trim();
   const nameParts = trimmedFullName.split(/\s+/).filter(Boolean);
   const firstName = nameParts[0] ?? trimmedFullName;
@@ -105,7 +111,7 @@ export function mapChildRowToChild(row: ChildRow): Child {
       allergyTags.length > 0
         ? { label: allergyTags[0].trim().toUpperCase(), tone: "alert" }
         : undefined,
-    parents: [],
+    parents,
     birthDateLabel: formatBirthDateLabel(birthDate),
     joinedLabel: formatJoinedLabel(enrolledAt),
     allergiesNote: buildAllergiesNote(allergyTags, row.medical_notes),
@@ -113,7 +119,56 @@ export function mapChildRowToChild(row: ChildRow): Child {
   };
 }
 
-const CHILD_SELECT = "id, room_id, full_name, birth_date, enrolled_at, medical_notes, allergy_tags, photo_consent, status, rooms(name)";
+const CHILD_SELECT =
+  "id, room_id, full_name, birth_date, enrolled_at, medical_notes, allergy_tags, photo_consent, status, rooms(name)";
+
+async function getLinkedParentsByChildIds(
+  childIds: string[],
+): Promise<Map<string, LinkedParent[]>> {
+  const parentsByChildId = new Map<string, LinkedParent[]>();
+  if (childIds.length === 0) {
+    return parentsByChildId;
+  }
+
+  const supabase = await createClient();
+  const [parentChildrenResult, invitationsResult] = await Promise.all([
+    supabase
+      .from("parent_children")
+      .select("child_id, parent_id, relationship, created_at, users(full_name)")
+      .in("child_id", childIds)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("invitations")
+      .select("id, child_id, full_name, email, relationship, created_at")
+      .in("child_id", childIds)
+      .eq("status", "pending")
+      .order("created_at", { ascending: true }),
+  ]);
+
+  if (parentChildrenResult.error) {
+    throw new Error(`Failed to load linked parents: ${parentChildrenResult.error.message}`);
+  }
+
+  if (invitationsResult.error) {
+    throw new Error(`Failed to load pending invitations: ${invitationsResult.error.message}`);
+  }
+
+  const parentRows = (parentChildrenResult.data ?? []) as unknown as ParentChildQueryRow[];
+  const invitationRows = (invitationsResult.data ?? []) as unknown as PendingInvitationQueryRow[];
+
+  for (const childId of childIds) {
+    const activeParents = parentRows
+      .filter((row) => row.child_id === childId)
+      .map((row) => mapParentChildRowToLinkedParent(row));
+    const pendingParents = invitationRows
+      .filter((row) => row.child_id === childId)
+      .map((row) => mapInvitationRowToLinkedParent(row));
+
+    parentsByChildId.set(childId, [...activeParents, ...pendingParents]);
+  }
+
+  return parentsByChildId;
+}
 
 export async function getRooms(): Promise<RoomOption[]> {
   const supabase = await createClient();
@@ -141,7 +196,10 @@ export async function getChildren(): Promise<Child[]> {
     throw new Error(`Failed to load children: ${error.message}`);
   }
 
-  return ((data ?? []) as unknown as ChildRow[]).map(mapChildRowToChild);
+  const rows = (data ?? []) as unknown as ChildRow[];
+  const parentsByChildId = await getLinkedParentsByChildIds(rows.map((row) => row.id));
+
+  return rows.map((row) => mapChildRowToChild(row, parentsByChildId.get(row.id) ?? []));
 }
 
 export async function getChildById(id: string): Promise<Child | null> {
@@ -160,5 +218,6 @@ export async function getChildById(id: string): Promise<Child | null> {
     return null;
   }
 
-  return mapChildRowToChild(data as unknown as ChildRow);
+  const parentsByChildId = await getLinkedParentsByChildIds([id]);
+  return mapChildRowToChild(data as unknown as ChildRow, parentsByChildId.get(id) ?? []);
 }
